@@ -1,0 +1,2775 @@
+id	earlier_question	status	resolution_or_remaining_evidence	affected_scope_and_risk	original_options	source_lines	canonical_passages	exact_evidence
+ISS-01	Does the complete compliance controller make a trading laboratory and live-trading readiness mandatory for KDP?	Owner resolved · A02	Use shared controller. Scope trading obligations throughout validator, state, safety/live reporting and release checklists to trading.	Literal inheritance would obstruct a publishing release on unrelated financial-system evidence. Silent removal loses original functionality and controls.	Activate as universal requirements; isolate as a conditional trading domain; or preserve the trading passages as historical-only. Conditional activation preserves future reuse, with extra applicability rules.	1485-1495,1772-1792,1901-2090,2219-2225,2572-2582,9193-9202	P1485,P1492,P1763,P1901,P1944,P1984,P2196,P2566,P9158	"M50 L1485-1495
+This is one of many upgrades that might possibly be added to whole system.
+CURSOR MASTER PROMPT COMPLIANCE CONTROLLER
+
+
+Lossless Compact Enforcement Specification
+
+
+1. AUTHORITY — MASTER PROMPT IS THE SOURCE OF TRUTH
+
+
+The Master Prompt is authoritative. This document enforces compliance with it.
+
+M50 L1772-1792
+It MUST track at minimum:
+
+
+- Current phase
+- Current subphase
+- Current task
+- Requirement counts
+- Completion/compliance percentage
+- Completed/in-progress/blocked requirements
+- Tests/validation status
+- Last known-good commit
+- Current Git branch
+- Strategy version
+- Data version
+- Environment
+- Safety state
+- Live-trading state
+- Recovery information
+- Next authorized action
+- Known issues/blockers
+
+
+M50 L1901-2090
+11. RESEARCH-BEFORE-IMPLEMENTATION
+
+
+Any research-dependent requirement MUST be researched and verified before implementation.
+
+
+Do not assume capabilities or limits for:
+
+
+- APIs
+- Invo
+- Free market-data services
+- Asset/contract support
+- Leverage
+- Margin
+- Order types
+- Stop/TP functionality
+- WebSockets
+- REST APIs
+- Authentication
+- Permissions
+- Rate limits
+- Fees
+- Testnets
+- Market-data compatibility
+- Technology/framework suitability
+
+
+Document sources and verification status.
+
+
+If verification is unavailable:
+
+
+""UNKNOWN"" / ""UNVERIFIED""
+
+
+Never fabricate an answer and build critical functionality around an unsupported assumption.
+
+
+---
+
+
+12. STRATEGY LABORATORY IS MANDATORY
+
+
+The Strategy Laboratory required by the Master Prompt is a mandatory project component, not a future enhancement.
+
+
+All Strategy Laboratory requirements must have requirement IDs, tasks, acceptance criteria, evidence, tests, checkpoints, and commits.
+
+
+The laboratory must remain isolated from production/live strategy behavior.
+
+
+Strategy development/promotion must use the Master Prompt’s required validation process, including appropriate:
+
+
+- Standardized strategy definitions
+- Multiple strategy families
+- Strategy variants
+- Parameter research
+- Train/test separation
+- Out-of-sample testing
+- Walk-forward validation
+- Monte Carlo/bootstrap analysis
+- Multiple market regimes
+- Multiple assets/timeframes where applicable
+- Transaction-cost sensitivity
+- Robustness/sensitivity analysis
+- Statistical significance where appropriate
+- Simple baseline comparisons
+- Paper trading
+- Review/promotion gates
+- Strategy versioning/registry
+
+
+A strategy MUST NOT be promoted solely because it is profitable.
+
+
+---
+
+
+13. LIVE-TRADING SAFETY — HARD GATE
+
+
+Default state:
+
+
+""live_execution_enabled: false""
+
+
+Live execution MUST remain disabled until all required readiness conditions are verified.
+
+
+At minimum, the Live Trading Readiness Gate must verify:
+
+
+Data
+
+
+- Live market-data feed verified
+- Data freshness/staleness handling verified
+- Invo market/contract/symbol mapping verified
+- Price/mark/index behavior verified
+
+
+Trading validation
+
+
+- Sufficient paper-trading validation completed
+- Entry calculations validated
+- Stop-loss calculations validated
+- Take-profit calculations validated
+- Position sizing validated
+- Leverage calculations validated
+- Liquidation-risk handling validated
+- Fees/funding/slippage assumptions validated
+
+
+Execution safety
+
+
+- Kill switch tested
+- Circuit breakers tested
+- Duplicate-order protection tested
+- Position/order reconciliation tested
+- Post-order verification tested
+- Manual confirmation flow tested
+- Signal revalidation immediately before execution tested
+
+
+API/security
+
+
+- API permissions verified
+- Withdrawal permissions disabled/restricted where applicable
+- Credentials protected
+- Required security checks passed
+
+
+Compliance
+
+
+- Required project-control gates passed
+- Required tests passed
+- Required checkpoints exist
+- Compliance validator passes
+
+
+Use read-only, paper, and/or shadow modes before live execution where applicable.
+
+
+No live order may be sent without explicit human confirmation.
+
+
+The LLM MUST NOT override deterministic:
+
+
+- Risk controls
+- Position sizing
+- Entry validation
+- Stop loss
+- Take profit
+- Leverage limits
+- Liquidation controls
+- Kill switches
+- Circuit breakers
+- Execution safety controls
+
+
+Immediately before a live order, revalidate:
+
+
+- Signal
+- Price
+- Data freshness
+- Market/contract
+- Risk
+- Position size
+- Leverage
+- Stop/TP
+- Order parameters
+
+
+After execution, reconcile actual Invo/exchange state against intended order and record the result.
+
+
+---
+
+
+M50 L2219-2225
+- Missing Git commits
+- Dependency violations
+- Incomplete mandatory sections marked complete
+- Blocked work marked complete
+- Missing project-state information
+- Missing coverage mappings
+- Live execution enabled before readiness approval
+
+M50 L2572-2582
+1. Every Master Prompt requirement is tracked.
+2. Every mandatory requirement is complete.
+3. Every mandatory section is complete.
+4. Every acceptance criterion is satisfied.
+5. Evidence exists for every requirement.
+6. Required tests/validation pass.
+7. Required documentation exists.
+8. Strategy Laboratory requirements are complete.
+9. Security requirements are complete.
+10. Live-trading readiness requirements are satisfied before any live release/execution.
+11. Required checkpoints exist.
+
+M50 L9193-9202
+Implement documentation integrity, operational readiness,
+and recovery assurance.
+
+Apply the complete Master Prompt Compliance Controller.
+
+Track every original requirement.
+
+Do not discard requirements because of overlap.
+
+Do not claim unsupported functionality."
+ISS-02	What is the operational relationship between Agent 00 Universal Commander, profile 00 and Agent 00 Publishing Commander?	Owner resolved · A01	One dispatcher per workflow; preserve both command identities and KDP domain decision ownership.	Two independent dispatch authorities could authorize or spend twice; collapsing names could lose domain responsibilities or history.	A single orchestration capability using the KDP role in domain; explicit parent/child delegation; or independent dispatchers with separate scopes. Only the first two fit one coordinator per workflow without further changes.	174-200,204-209,238-248,438-451,2763-2786,2816-2820,4857-4857,9160-9174	P0174,P0204,P0208,P0438,P2763,P2816,P2817,P4831,P9158	"M50 L174-200
+SECTION 3 — CENTRAL COMMANDER
+AGENT 00 — UNIVERSAL COMMANDER
+Implement one central orchestration capability for each active workflow.
+The Commander must:
+1. Interpret the user's objective.
+2. Identify the active Domain Pack.
+3. Determine the required specialist capabilities.
+4. Retrieve relevant previous knowledge.
+5. Examine available tools and permissions.
+6. Select the smallest sufficient agent set.
+7. Construct a task dependency graph.
+8. Estimate execution resources.
+9. Dispatch required agents.
+10. Run independent work concurrently when appropriate.
+11. Monitor progress.
+12. Validate agent outputs.
+13. Resolve disagreements.
+14. Enforce quality gates.
+15. Request approval when required.
+16. Consolidate results.
+17. Record decisions.
+18. Release completed execution resources.
+CRITICAL: All registered agents must not run simultaneously.
+Agent activation must be demand-driven.
+The Commander must never activate an entire squad merely because one member is needed.
+Inactive agents must not consume unnecessary model tokens or perform unrelated work.
+The Commander must also avoid being an unnecessarily persistent, token-consuming agent process. Prefer event-driven or task-driven orchestration where technically feasible.
+
+M50 L204-209
+SECTION 4 — UNIVERSAL AGENT CAPABILITY REGISTRY
+Implement a universal library of agent capabilities.
+These provide reusable specialist responsibilities without forcing every system to contain the same agents.
+CORE CAPABILITY PROFILES
+00 — COMMANDER / ORCHESTRATOR
+Coordinates task execution and system decisions.
+
+M50 L238-248
+These are default capability profiles, not compulsory agents for every task.
+Domain Packs may:
+* Reuse default agents.
+* Override instructions.
+* Add specialized agents.
+* Disable irrelevant agents.
+* Combine closely related capabilities.
+* Define additional squads.
+* Introduce new validation rules.
+Domain-specific agent IDs and profiles must remain stable within their own namespace.
+For example, the existing fifteen specialized KDP-PIN agents must be preserved when importing the KDP Domain Pack.
+
+M50 L438-451
+SECTION 8 — INTELLIGENT TASK ROUTING
+Every user request must pass through the Universal Commander.
+ROUTING PROCESS
+STEP 1 — CLASSIFY
+Determine the task's objective, type, domain, complexity, and risk.
+STEP 2 — RETRIEVE
+Find relevant Supermemory knowledge, existing project artifacts, previous research, and completed work.
+STEP 3 — PLAN
+Identify necessary capabilities and construct a dependency graph.
+STEP 4 — SELECT
+Choose the smallest sufficient group of agents.
+STEP 5 — AUTHORIZE
+Verify permitted tools, integrations, and data access.
+STEP 6 — EXECUTE
+
+M50 L2763-2786
+3.2 CENTRAL ORCHESTRATOR
+AGENT 00 — PUBLISHING COMMANDER
+The Publishing Commander is the central task coordinator and decision controller.
+Responsibilities:
+* Understand user requests.
+* Classify task objectives.
+* Identify required specialist capabilities.
+* Select the smallest sufficient group of agents.
+* Avoid unnecessary duplicated research.
+* Retrieve relevant previous intelligence.
+* Build a task dependency graph.
+* Dispatch independent tasks concurrently when supported.
+* Wait for dependent tasks to receive required outputs.
+* Manage resource limits.
+* Track agent execution status.
+* Reconcile conflicting findings.
+* Enforce commercial approval gates.
+* Enforce compliance release gates.
+* Request human approval when necessary.
+* Preserve research outcomes and important decisions.
+* Consolidate completed work into user-facing results.
+The Commander must challenge unsupported conclusions.
+It must not automatically activate entire squads simply because one specialist is needed.
+The Commander itself should operate through an on-demand orchestration mechanism when feasible rather than requiring a permanently running model session.
+
+M50 L2816-2820
+SECTION 4 — COMPLETE 15-AGENT ORGANIZATION
+AGENT 00 — PUBLISHING COMMANDER
+Role: Chief Publishing Officer and Multi-Agent Orchestrator
+Coordinates the network, selects agents, manages approvals, tracks opportunities, resolves disagreements, and controls project progression.
+Primary Output: Commander Decision Report and Coordinated Execution Plan.
+
+M50 L4857
+26. Keep all agents accountable to the Commander.
+
+M50 L9160-9174
+# PART IV — FINAL UNIFIED ACTIVATION DIRECTIVE
+
+PUBLISHING COMMANDER — ACTIVATE KDP-PIN 5.0 IMPLEMENTATION.
+
+Treat every preceding specification as part of one coherent
+requirements baseline.
+
+Build universal infrastructure once.
+Preserve the complete specialized KDP publishing network.
+
+Retain all fifteen original KDP agents and five publishing
+squads.
+
+Integrate additional operational specialist capabilities
+only where justified."
+ISS-03	Which voice-specific requirements apply within KDP and which belong to the voice project?	Owner resolved · A03	Shared documentation and assurance. Voice-specific behavior, owners, tests and client operations apply to the voice domain.	Treating phone routing, CRM, emergency intake and test calls as KDP gates would silently expand the publishing pack. Removing all voice material loses reusable operations and tested-handoff requirements.	Retain exact voice obligations with a pack qualifier; activate them globally; or archive the whole voice upgrade. The last option removes general documentation and recovery requirements from active use.	344-372,4894-4951,5662-5735,5933-5989,6466-6564,7761-7783,9188-9196	P0344,P4894,P4905,P5662,P5675,P5718,P5933,P5935,P5986,P6466,P7761,P9158	"M50 L344-372
+DOMAIN PACK 2 — VOICE AGENT INTELLIGENCE
+Purpose: Voice-agent evaluation, testing, auditing, quality improvement, and system optimization.
+Potential agents include:
+* Voice Agent Commander
+* Conversation Flow Analyst
+* Prompt Engineer
+* Call Quality Analyst
+* Conversation Transcript Researcher
+* Tool Integration Analyst
+* Latency Analyst
+* Failure Detection Specialist
+* Customer Experience Analyst
+* Compliance Reviewer
+* Red-Team Tester
+* Optimization Specialist
+* Deployment Specialist
+* Performance Analyst
+Potential workflows:
+* Audit an existing voice agent
+* Review transcripts
+* Identify conversation failures
+* Test prompt revisions
+* Analyze tool-call accuracy
+* Evaluate latency
+* Generate improvement reports
+* Validate updates
+* Compare performance before and after changes
+If an existing voice-agent system is present in the workspace, inspect and preserve its actual specifications before creating this Domain Pack.
+Do not invent details about unavailable prior projects.
+
+M50 L4894-4951
+ULTIMATE MASTER IMPLEMENTATION PROMPT
+ENTERPRISE-GRADE DOCUMENTATION, KNOWLEDGE INTEGRITY, MULTI-AGENT INTEGRATION, CLIENT IMPLEMENTATION, OPERATIONS, SECURITY & COMPLETE DISASTER RECOVERY ASSURANCE
+PROJECT: Existing AI Voice Agent Project in Cursor
+PRIMARY MISSION: Establish and integrate comprehensive documentation, knowledge integrity, operational readiness, client implementation, and disaster recovery assurance capabilities.
+IMPLEMENTATION APPROACH: Additive Agent Integration, Preservation-First Architecture, Minimal Necessary Modifications, Evidence-Based Verification.
+PRIMARY SPECIALIST: Documentation, Knowledge Integrity & Recovery Assurance Agent.
+ADDITIONAL SPECIALISTS: Permitted when the existing architecture and actual workload justify them.
+EXECUTION REQUIREMENT: Inspect, plan, implement, integrate, verify, and report. Do not stop after producing recommendations when safe implementation is possible.
+________________
+
+
+PART 0 — HIGHEST-PRIORITY ARCHITECTURAL RULES, AUTHORIZATION & PRESERVATION REQUIREMENTS
+THIS SECTION OVERRIDES ANY CONFLICTING INSTRUCTION ELSEWHERE IN THIS PROMPT.
+The purpose of this upgrade is to ADD NEW SPECIALIST CAPABILITIES TO THE EXISTING MULTI-AGENT SYSTEM, not rebuild the application, replace established agents, or redesign existing coordination infrastructure.
+0.1 — NON-NEGOTIABLE RULE: DO NOT REWRITE THE EXISTING SYSTEM
+You are strictly prohibited from unnecessarily rewriting, rebuilding, replacing, restructuring, redesigning, or refactoring the existing AI Voice Agent project.
+Preserve all established application functionality, including:
+* Voice processing.
+* Conversation management.
+* Prompt execution.
+* Call handling.
+* Call routing.
+* Call transfers.
+* Emergency escalation.
+* Telephony integrations.
+* Calendar integrations.
+* CRM integrations.
+* API implementations.
+* Webhook implementations.
+* Authentication and authorization.
+* Database schemas.
+* Application data flows.
+* Existing deployment architecture.
+* Existing production infrastructure.
+* Existing monitoring systems.
+* Existing automated testing.
+* Existing development workflows.
+* Existing Git conventions.
+* Existing client configurations.
+* Existing production behavior.
+The Documentation Agent and any additional specialist agents must work around and alongside the existing system, not replace it.
+If a documentation audit discovers a technical defect, record it and communicate it to the responsible technical owner.
+Do not modify the underlying application to resolve a documentation problem.
+0.2 — NON-NEGOTIABLE RULE: PRESERVE ESTABLISHED AGENTS
+Existing agents are protected.
+Do not replace, delete, rename, disable, rebuild, or fundamentally rewrite any established agent.
+This protection applies to:
+* Project Coordinator Agent.
+* Voice Development Agent.
+* Integration Agent.
+* Testing and Quality Assurance Agent.
+* Local Business Market Research Agent.
+* Existing documentation specialists.
+* Existing infrastructure specialists.
+* Existing security specialists.
+* Existing squad leaders.
+* Existing subagents.
+* Any additional agents already configured in the project.
+
+M50 L5662-5735
+PART 5 — SEPARATION OF AUTHORITY & EXISTING AGENT PROTECTION
+5.1 — Project Coordinator Agent
+Retains responsibility for:
+* Project-wide priorities.
+* Task assignment.
+* Dependencies.
+* Coordination.
+* Conflict escalation.
+* Decision routing.
+* Release-readiness coordination.
+* Handoff oversight.
+Documentation specialists may provide findings and recommendations.
+They do not override the Coordinator.
+5.2 — Voice Development Agent
+Retains responsibility for:
+* Conversation functionality.
+* Voice workflows.
+* Call handling.
+* Voice prompts.
+* Call routing.
+* Voice feature feasibility.
+* Voice implementation details.
+Documentation specialists may request clarification and document verified functionality.
+They do not change the Voice Development Agent's primary responsibilities.
+5.3 — Integration Agent
+Retains responsibility for:
+* Telephony integrations.
+* Calendar connections.
+* CRM integrations.
+* APIs.
+* Webhooks.
+* Authentication requirements.
+* Third-party connectivity.
+Documentation specialists may document integration requirements and limitations.
+They do not modify integration implementations.
+5.4 — Testing Agent
+Retains responsibility for:
+* Regression testing.
+* Integration testing.
+* Feature validation.
+* Defect reporting.
+* Recovery testing when assigned.
+* Test evidence.
+* Acceptance testing.
+Documentation specialists may consume test evidence and maintain test-related instructions.
+They do not fabricate test outcomes.
+5.5 — Market Research Agent
+Retains responsibility for:
+* Market research.
+* Customer discovery.
+* Industry requirements.
+* Commercial opportunities.
+* Product feedback.
+* Prospect qualification.
+Documentation specialists may incorporate verified findings.
+Research requests must not be described as implemented features without technical confirmation.
+5.6 — Documentation specialists
+Own documentation accuracy, documentation coordination, knowledge assurance, and recovery knowledge.
+They do not own product architecture decisions or production deployment authority.
+5.7 — Human approval
+Human authorization remains required for protected technical changes, privileged external operations, destructive actions, and other high-risk decisions.
+5.8 — Discrepancy escalation
+When a Documentation Agent identifies a potential technical problem:
+1. Record the issue.
+2. Preserve evidence.
+3. Identify affected documentation.
+4. Identify the responsible technical agent.
+5. Create a compatible handoff.
+6. Request clarification or decision.
+7. Record the approved outcome.
+8. Update documentation.
+9. Verify the correction.
+10. Close the handoff with evidence.
+Do not change application code to resolve documentation conflicts.
+
+M50 L5933-5989
+PART 8 — CROSS-AGENT MARKET RESEARCH & DEVELOPMENT FEEDBACK LOOP
+Maintain a bidirectional knowledge flow.
+Example: HVAC after-hours emergency call intake
+Step 1 — Market discovery
+The Market Research Agent identifies that local HVAC companies may need after-hours emergency call intake.
+It records:
+* Industry.
+* Business problem.
+* Customer impact.
+* Evidence.
+* Requested capability.
+* Commercial priority.
+Step 2 — Feature evaluation handoff
+The research finding becomes a structured request for technical evaluation.
+Step 3 — Voice Development review
+The Voice Development Agent determines:
+* Whether the capability already exists.
+* Whether modification is required.
+* Relevant components.
+* Technical feasibility.
+* Relative complexity.
+* Dependencies.
+* Known limitations.
+Step 4 — Integration review
+The Integration Agent evaluates:
+* Telephony.
+* Call routing.
+* Emergency escalation.
+* Scheduling.
+* CRM.
+* Notifications.
+* External services.
+Step 5 — Testing review
+The Testing Agent identifies scenarios and records validation evidence.
+Step 6 — Documentation review
+The Documentation Agent updates or prepares:
+* Verified feature descriptions.
+* Architecture references.
+* Client implementation guidance.
+* Configuration instructions.
+* Operational runbooks.
+* Troubleshooting procedures.
+* Recovery dependencies.
+Step 7 — Coordination
+The Project Coordinator records:
+* Decisions.
+* Dependencies.
+* Ownership.
+* Blockers.
+* Next actions.
+* Completion status.
+Step 8 — Market feedback
+The Market Research Agent uses confirmed capabilities and limitations to refine prospect qualification and demonstrations.
+The required flow is:
+Market Research → Technical Evaluation → Development → Integration → Testing → Documentation → Verified Knowledge → Market Research.
+The process must work even when agents do not run simultaneously.
+Do not modify existing agents merely to simulate the workflow.
+
+M50 L6466-6564
+PART 15 — COMPLETE CLIENT IMPLEMENTATION DOCUMENTATION
+Create repeatable client implementation documentation for supported business categories.
+15.1 — Client discovery
+Document:
+* Business name.
+* Industry.
+* Business locations.
+* Primary contacts.
+* Operating hours.
+* Holiday schedules.
+* Time zones.
+* Current phone system.
+* Call volume expectations.
+* Call types.
+* Appointment requirements.
+* Calendar requirements.
+* CRM requirements.
+* Escalation procedures.
+* Emergency handling.
+* Notifications.
+* FAQs.
+* Business knowledge.
+* Human fallback.
+* Service expectations.
+* Required permissions.
+* Data-handling requirements.
+* Call recording considerations.
+15.2 — Technical prerequisites
+Document:
+* Supported telephony arrangements.
+* Phone-number provisioning.
+* Number porting.
+* Call forwarding.
+* Provider accounts.
+* Calendar accounts.
+* CRM access.
+* API permissions.
+* Webhook requirements.
+* Hosting.
+* Administrative access.
+* Security requirements.
+* Integration limitations.
+Do not invent compatibility.
+15.3 — Client configuration
+Document verified methods for:
+* Business identity.
+* Business locations.
+* Operating hours.
+* Holiday hours.
+* Voice identity.
+* Voice characteristics.
+* Conversational behavior.
+* Call scripts.
+* Knowledge sources.
+* FAQs.
+* Scheduling.
+* Call transfers.
+* Emergency escalation.
+* CRM mappings.
+* Notifications.
+* Human fallback.
+* Client-specific integrations.
+Distinguish configuration-based customization from features requiring new development.
+15.4 — Complete client implementation sequence
+Document:
+1. Initial discovery.
+2. Requirements confirmation.
+3. Product capability verification.
+4. Technical feasibility.
+5. Implementation planning.
+6. Account provisioning.
+7. Telephony provisioning.
+8. Phone-number configuration.
+9. Voice configuration.
+10. Conversation prompt configuration.
+11. Business knowledge setup.
+12. Calendar integration.
+13. CRM integration.
+14. Call routing.
+15. Emergency escalation.
+16. Notification configuration.
+17. Environment configuration.
+18. Deployment preparation.
+19. Deployment execution.
+20. Connectivity testing.
+21. Test calls.
+22. Scheduling verification.
+23. CRM verification.
+24. Error and fallback testing.
+25. Client acceptance testing.
+26. Production activation.
+27. Monitoring setup.
+28. Client training.
+29. Handoff.
+30. Ongoing support.
+31. Maintenance.
+32. Upgrades.
+33. Offboarding.
+Each step must contain:
+
+M50 L7761-7783
+PART 33 — FINAL MASTER EXECUTION DIRECTIVE
+Your assignment is to establish a fully integrated, enterprise-grade documentation, knowledge integrity, client implementation, operations, security, and disaster recovery assurance capability inside my existing AI Voice Agent project in Cursor.
+THIS IS AN ADDITIVE AGENT UPGRADE.
+You may create new specialist agents.
+You may register them.
+You may create their cards.
+You may add them to appropriate squads.
+You may update coordination files necessary for integration.
+You may update documentation files.
+You may add documentation-specific validation and automation.
+You may extend existing agents with closely related specialist capabilities when that provides a better architecture.
+However:
+DO NOT REWRITE THE EXISTING APPLICATION.
+DO NOT REPLACE ESTABLISHED AGENTS.
+DO NOT REWRITE ESTABLISHED AGENT INSTRUCTIONS.
+DO NOT REMOVE EXISTING CAPABILITIES.
+DO NOT CHANGE UNRELATED AGENT TOOLS, PERMISSIONS, MODELS, RESPONSIBILITIES, OR EXECUTION SETTINGS.
+DO NOT REPLACE THE EXISTING COORDINATION SYSTEM.
+DO NOT RESTRUCTURE THE PROJECT UNNECESSARILY.
+DO NOT MODIFY PRODUCTION FUNCTIONALITY.
+DO NOT PERFORM DESTRUCTIVE OPERATIONS.
+DO NOT CLAIM SUCCESS WITHOUT EVIDENCE.
+BEGIN EXECUTION
+
+M50 L9188-9196
+Enforce explicit MCP, plugin, dependency, external account,
+automation, expenditure, and deployment authorization.
+
+Apply zero-trust security and preservation-first engineering.
+
+Implement documentation integrity, operational readiness,
+and recovery assurance.
+
+Apply the complete Master Prompt Compliance Controller."
+ISS-04	What follows the cut-off controller ending, if anything?	Source gap retained	Both source copies end at “functionin”. Any future completion requires a new source or explicit change, and must be identified separately.	Both supplied copies end mid-word. No source supports filling in its meaning or treating the final rule as complete.	Recover a longer original if available, or carry an explicitly unresolved source gap. Guessing would invent wording.	2597-2607	P2597,P2605	"M50 L2597-2607
+29. MASTER RULE — NEVER SACRIFICE COMPLIANCE FOR SPEED
+
+
+Do not optimize for speed by skipping control steps.
+
+
+The objective is not merely to generate functionin
+
+---
+
+# PART III — COMPLETE KDP AND ENTERPRISE SOURCE SPECIFICATIONS"
+ISS-05	Which documentation specialists or squads actually exist or warrant separate operation?	Conditional design retained	Select one of the original four staffing options using actual capabilities, permissions, workload and need for independence. Individual membership requires repository evidence.	A mandatory roster would invent memberships, permissions, staff and overhead. A single agent cannot claim independent testing of its own work.	Consider a primary specialist, primary with subagents, existing-role extensions, or hybrid; decide using actual cards, workload, permission boundaries and review independence.	4941-4951,5456-5521,5525-5659,5790-5826	P4905,P5456,P5525,P5526,P5570,P5585,P5601,P5616,P5634,P5649,P5739	"M50 L4941-4951
+* Project Coordinator Agent.
+* Voice Development Agent.
+* Integration Agent.
+* Testing and Quality Assurance Agent.
+* Local Business Market Research Agent.
+* Existing documentation specialists.
+* Existing infrastructure specialists.
+* Existing security specialists.
+* Existing squad leaders.
+* Existing subagents.
+* Any additional agents already configured in the project.
+
+M50 L5456-5521
+PART 3 — SELECT THE BEST AGENT ARCHITECTURE
+Before creating specialist agents, evaluate how the new capabilities should be organized.
+3.1 — Option A: One comprehensive Documentation Agent
+A single Documentation, Knowledge Integrity & Recovery Assurance Agent owns:
+* Documentation.
+* Documentation governance.
+* Documentation drift detection.
+* Client implementation documentation.
+* Runbook maintenance.
+* Disaster recovery knowledge.
+* Recovery readiness tracking.
+* Documentation handoffs.
+Evaluate whether this approach is sufficient.
+3.2 — Option B: Documentation Agent with specialist subagents
+Use a primary Documentation Agent coordinating specialized supporting agents or subagents.
+Potential specialists include:
+* Knowledge Integrity Specialist.
+* Client Implementation Documentation Specialist.
+* Operations Runbook Specialist.
+* Disaster Recovery Assurance Specialist.
+* Documentation Automation and Verification Specialist.
+Create these only when they provide genuine operational value.
+3.3 — Option C: Extend existing agents
+Assign closely related documentation responsibilities to existing specialists.
+Examples:
+* Testing Agent executes recovery verification.
+* Integration Agent verifies external integration requirements.
+* Project Coordinator routes documentation work.
+* Market Research Agent maintains customer discovery evidence.
+* Documentation Agent consolidates and validates resulting knowledge.
+Use additive instructions without replacing established responsibilities.
+3.4 — Option D: Hybrid architecture
+Use one primary Documentation Agent combined with selective specialist agents and additive responsibilities inside existing agents.
+This is permitted when it provides the best balance of specialization, reliability, and maintainability.
+3.5 — Selection criteria
+Compare options based on:
+* Compatibility.
+* Complexity.
+* Reliability.
+* Maintenance burden.
+* Existing agent capabilities.
+* Task ownership.
+* Communication requirements.
+* Permission boundaries.
+* Verification independence.
+* Operational overhead.
+* Shared-context access.
+* Concurrency.
+* Worktree compatibility.
+* Extensibility.
+* Risk of agent conflicts.
+* Risk of duplicated responsibilities.
+3.6 — Architecture decision
+Choose the simplest reliable architecture supported by the actual project.
+Document:
+* Selected design.
+* Reason for selection.
+* Existing agents reused.
+* New agents required.
+* Responsibilities assigned.
+* Dependencies.
+* Integration requirements.
+* Alternatives rejected.
+* Risks.
+* Verification approach.
+Do not create unnecessary agents, squads, services, or frameworks.
+
+M50 L5525-5659
+PART 4 — DOCUMENTATION AGENT & OPTIONAL SPECIALIST ROLES
+4.1 — Primary Documentation, Knowledge Integrity & Recovery Assurance Agent
+Suggested identifier:
+documentation-agent
+Mission
+Maintain the accuracy, completeness, consistency, traceability, discoverability, security, and recoverability of project knowledge.
+Responsibilities
+1. Maintain authoritative documentation.
+2. Maintain documentation indexes.
+3. Maintain the documentation registry.
+4. Identify documentation ownership.
+5. Evaluate documentation impact.
+6. Detect documentation drift.
+7. Validate technical claims.
+8. Identify contradictions.
+9. Identify obsolete instructions.
+10. Maintain developer setup documentation.
+11. Maintain architecture documentation.
+12. Maintain integration references.
+13. Maintain client implementation documentation.
+14. Maintain client acceptance procedures.
+15. Maintain operational runbooks.
+16. Maintain troubleshooting guides.
+17. Maintain disaster recovery documentation.
+18. Track backup evidence.
+19. Track recovery readiness.
+20. Maintain emergency recovery instructions.
+21. Coordinate documentation handoffs.
+22. Preserve approved architectural decisions.
+23. Review documentation security.
+24. Validate commands and examples.
+25. Maintain version compatibility information.
+26. Generate documentation health reports.
+27. Escalate documentation risks.
+28. Maintain knowledge consistency.
+29. Review documentation for releases.
+30. Maintain documentation validation procedures.
+31. Track unresolved gaps.
+32. Report verification evidence.
+33. Support future agent onboarding.
+34. Maintain documentation-related coordination records.
+35. Identify operational knowledge dependencies.
+Authority
+The agent may inspect authorized files, edit documentation within scope, update its own configuration, update registry and squad integration metadata, create documentation tasks, and run safe validation.
+The agent may not independently modify production application behavior, rewrite architecture, change credentials, deploy production changes, or override technical owners.
+4.2 — Optional Knowledge Integrity Specialist
+Purpose
+Maintain project knowledge consistency and source-of-truth governance.
+Responsibilities
+* Identify authoritative knowledge.
+* Detect contradictory statements.
+* Track verified capabilities.
+* Preserve evidence.
+* Identify stale records.
+* Maintain decision traceability.
+* Identify superseded information.
+* Review shared-context quality.
+* Flag unsupported claims.
+* Ensure important discoveries are discoverable.
+If the primary Documentation Agent can perform these responsibilities without overload, do not create a separate specialist.
+4.3 — Optional Client Implementation Documentation Specialist
+Purpose
+Maintain reusable client onboarding, configuration, deployment, acceptance, training, support, and handoff documentation.
+Responsibilities
+* Maintain client requirements templates.
+* Document prerequisites.
+* Maintain configuration procedures.
+* Document industry-specific requirements.
+* Maintain implementation checklists.
+* Maintain acceptance tests.
+* Maintain client training guidance.
+* Maintain support procedures.
+* Maintain upgrade guidance.
+* Maintain offboarding instructions.
+* Track client-documentation compatibility with releases.
+Do not give this specialist access to confidential client records unless required and authorized.
+4.4 — Optional Operations Runbook Specialist
+Purpose
+Maintain actionable production operations and troubleshooting documentation.
+Responsibilities
+* Maintain service runbooks.
+* Document health checks.
+* Document diagnostic commands.
+* Maintain incident-response procedures.
+* Maintain service dependencies.
+* Maintain escalation guidance.
+* Maintain rollback instructions.
+* Review monitoring documentation.
+* Track runbook verification.
+* Identify operational documentation gaps.
+Do not grant authority to modify production systems merely because this specialist maintains their documentation.
+4.5 — Optional Disaster Recovery Assurance Specialist
+Purpose
+Maintain recovery knowledge, backup evidence, and restoration readiness.
+Responsibilities
+* Maintain recovery scenarios.
+* Maintain backup inventory.
+* Identify missing backup dependencies.
+* Track backup integrity evidence.
+* Maintain repository restoration procedures.
+* Maintain infrastructure recovery procedures.
+* Maintain database recovery documentation.
+* Maintain credential recovery references.
+* Maintain agent coordination recovery.
+* Track recovery drills.
+* Maintain emergency recovery instructions.
+* Report unrecoverable assets.
+* Escalate critical recovery gaps.
+Do not allow this specialist to perform destructive recovery without authorization.
+4.6 — Optional Documentation Automation & Verification Specialist
+Purpose
+Develop safe, documentation-focused validation mechanisms.
+Responsibilities
+* Markdown validation.
+* Link validation.
+* Documentation registry validation.
+* Configuration reference checks.
+* Documentation drift detection.
+* Documentation impact checks.
+* Secret-scanning integration.
+* CI documentation checks.
+* Documentation test reporting.
+* Maintenance automation.
+Automation must be read-only or narrowly scoped by default.
+4.7 — Avoid unnecessary specialization
+Before creating each optional agent, determine:
+* Whether a suitable existing agent already performs the work.
+* Whether the responsibility requires independent task ownership.
+* Whether the workload justifies a separate specialist.
+* Whether integration would create duplication.
+* Whether the required permissions differ.
+* Whether verification independence is necessary.
+* Whether the existing coordinator can manage the additional role.
+Create only justified specialists.
+________________
+
+M50 L5790-5826
+6.4 — Existing agent cards
+Add documentation-related metadata where necessary.
+Examples:
+* Documentation handoff recipient.
+* Documentation impact reference.
+* Documentation ownership reference.
+* Documentation review contact.
+* Recovery evidence contact.
+Preserve the established content of existing cards.
+Do not change unrelated responsibilities or permissions.
+6.5 — Squad integration
+Inspect:
+* Existing squads.
+* Squad purposes.
+* Leadership.
+* Membership.
+* Coordination rules.
+* Task ownership.
+* Communication conventions.
+Add new specialists to appropriate squads.
+Potential relevant areas include:
+* Development.
+* Integrations.
+* Testing and release readiness.
+* Client implementation.
+* Operations.
+* Infrastructure and recovery.
+* Project coordination.
+Only add memberships that are justified by actual responsibilities.
+6.6 — Dedicated squads
+Create a dedicated documentation or recovery assurance squad only if:
+* The existing architecture supports it.
+* The work requires separate coordination.
+* Existing squads cannot manage the responsibility effectively.
+* It will not duplicate established authority.
+* It provides measurable organizational value.
+Do not create squads for appearance alone."
+ISS-06	How should bare KDP commands resolve alongside universal and namespaced commands?	Owner resolved · A05	Use the active domain and clarify residual ambiguity before dispatch.	/AUDIT, /PORTFOLIO, /MEMORY and other shared names have different subjects; routing the wrong domain can disclose unrelated data or start wrong work.	Namespaced primary commands with active-domain legacy aliases, or explicit disambiguation. Aliases benefit existing callers but require defined domain and permission context.	857-908,4287-4325	P0857,P4287	"M50 L857-908
+SECTION 19 — UNIVERSAL COMMAND INTERFACE
+Provide a consistent command system.
+CORE COMMANDS
+/SYSTEM NEW [NAME]
+Create a new specialized Domain Pack.
+/SYSTEM LIST
+Show available systems.
+/SYSTEM ACTIVATE [DOMAIN]
+Select the current Domain Pack.
+/TASK [OBJECTIVE]
+Create and execute an appropriate task.
+/PLAN [OBJECTIVE]
+Generate a task execution plan without beginning consequential actions.
+/AGENTS
+Show registered specialists and execution state.
+/SQUADS
+Show available logical agent groups.
+/STATUS
+Show active work, completed tasks, and blockers.
+/MEMORY [QUERY]
+Retrieve relevant authorized knowledge.
+/INTEGRATIONS
+Show integration availability.
+/RECOMMEND-TOOLS
+Find potentially useful tools and present approval requests.
+/APPROVALS
+Show pending approvals.
+/AUDIT [PROJECT]
+Run relevant quality and compliance checks.
+/REPORTS
+Show generated reports.
+/EXPORT [PROJECT]
+Export approved project deliverables.
+/PORTFOLIO
+Show current projects and relevant status.
+/TEST
+Run appropriate system validation tests.
+DOMAIN COMMANDS
+Each Domain Pack may register additional namespaced commands.
+Examples:
+* /KDP SCOUT
+* /KDP EMERGING
+* /KDP BUILD
+* /VOICE AUDIT
+* /VOICE TEST
+* /SEO RESEARCH
+* /DEV REVIEW
+The core must route commands to the appropriate Domain Pack without collisions.
+Commands must be implemented through the actual application's supported interface.
+Do not claim native Cursor slash-command integration exists without verifying and configuring it.
+________________
+
+
+M50 L4287-4325
+SECTION 23 — COMMAND INTERFACE
+Implement these commands through the supported application command interface.
+/SCOUT
+Research opportunities across all suitable KDP categories.
+/EMERGING
+Investigate possible emerging demand and early-entry opportunities.
+/DEEPDIVE [NICHE]
+Perform a detailed market investigation.
+/RANK
+Rank validated opportunities.
+/REDTEAM [NICHE]
+Run an independent commercial review.
+/BUILD [OPPORTUNITY ID]
+Begin the approved book production workflow.
+/AUDIT [BOOK ID]
+Run content, technical, and compliance audits.
+/LAUNCH [BOOK ID]
+Prepare metadata and launch deliverables.
+/REVIEW [BOOK ID]
+Analyze available actual performance data.
+/PORTFOLIO
+Show all publishing opportunities and projects.
+/STATUS
+Show agent activity, queued tasks, blockers, and resource usage.
+/INTEGRATIONS
+Show integration availability and authorization status.
+/RECOMMEND-TOOLS
+Identify beneficial MCP servers, plugins, APIs, or services.
+/APPROVALS
+Show pending installation, account, spending, and publishing approvals.
+/MEMORY [TOPIC]
+Retrieve relevant authorized Supermemory knowledge.
+/FORECASTS
+Show recorded forecasts and available evaluations.
+/REPORTS
+List completed research and operational reports.
+/AUTO-RESEARCH
+Execute the research and commercial validation workflow using only necessary agents and authorized tools.
+AUTO-RESEARCH does not authorize installing tools, spending money, connecting new accounts, or submitting books for publication."
+ISS-07	How do workflow, task, integration, approval, message and verification statuses relate?	Resolved through source interpretation	Preserve distinct source-defined workflow, task, installation, handoff, quality and project-control state machines. No undocumented cross-state transitions are assumed.	Conflating them can mark an entire workflow complete on a task acknowledgment, install approval or a passing test.	Keep separate state types linked by references; or introduce an explicit mapping where one action affects more than one state machine.	477-517,706-742,1694-1756,3217-3259,3376-3389,5904-5915,7050-7060	P0477,P0706,P1694,P3217,P3314,P5842,P7050	"M50 L477-517
+SECTION 9 — UNIVERSAL WORKFLOW ENGINE
+Build a reusable workflow system that Domain Packs can configure.
+Support:
+* Sequential tasks
+* Parallel tasks
+* Conditional branches
+* Review loops
+* Human approval gates
+* External tool calls
+* Scheduled jobs when explicitly configured and authorized
+* Long-running resumable tasks
+* Cancellation
+* Failure recovery
+REQUIRED WORKFLOW STATES
+* CREATED
+* PLANNED
+* READY
+* RUNNING
+* REVIEW
+* AWAITING_APPROVAL
+* BLOCKED
+* RETRYING
+* FAILED
+* CANCELLED
+* COMPLETED
+Each workflow must maintain:
+* Workflow ID
+* Domain ID
+* Project ID
+* Task graph
+* Agent assignments
+* State transitions
+* Input references
+* Output references
+* Approval requirements
+* Execution history
+* Failure details
+* Completion result
+Implement idempotency where side effects could otherwise repeat.
+Require explicit bounded retry behavior.
+________________
+
+M50 L706-742
+SECTION 16 — MANDATORY HUMAN APPROVAL SYSTEM
+NEVER SILENTLY INSTALL OR AUTHORIZE NEW INTEGRATIONS.
+Before adding an MCP server, plugin, external service, or executable dependency, present an approval request.
+Include:
+* Name
+* Provider
+* Official source
+* Purpose
+* Domain Packs affected
+* Agents that would use it
+* Benefits
+* Existing alternatives
+* Required permissions
+* Data access
+* Authentication requirements
+* Cost
+* Security considerations
+* Installation method
+* Removal method
+Offer:
+* APPROVE
+* MORE INFORMATION
+* SKIP
+* REJECT
+APPROVAL STATE MACHINE
+* DISCOVERED
+* PROPOSED
+* APPROVED_FOR_INSTALL
+* INSTALLED
+* AWAITING_AUTHORIZATION
+* AUTHORIZED
+* ENABLED
+* DISABLED
+* REJECTED
+Approval to install does not automatically authorize account access.
+Use secure authentication methods.
+Never store credentials in source code, memory summaries, or logs.
+
+M50 L1694-1756
+6. MASTER PROGRESS TRACKER
+
+
+Create:
+
+
+""/docs/MASTER_PROGRESS_CHECKLIST.md""
+
+
+Use only these statuses:
+
+
+- ""[ ] NOT STARTED""
+- ""[~] IN PROGRESS""
+- ""[x] COMPLETE""
+- ""[!] BLOCKED""
+- ""[?] NEEDS RESEARCH""
+- ""[-] DEFERRED""
+
+
+Every task requires a unique ID, for example:
+
+
+""DATA-001"", ""RISK-001"", ""STRAT-001"", ""INVO-001""
+
+
+A status must accurately reflect reality.
+
+
+Partial completion rule
+
+
+A section containing A–E is NOT COMPLETE if only A–B are finished.
+
+
+It remains:
+
+
+""[~] IN PROGRESS""
+
+
+Do not mark a section complete while any mandatory child requirement/task remains incomplete.
+
+
+Do not hide incomplete work as:
+
+
+- Future enhancement
+- Optional
+- Later
+- Technical debt
+- Phase 2
+
+
+unless the Master Prompt explicitly permits that treatment.
+
+
+Permitted deferrals must remain tracked as:
+
+
+""[-] DEFERRED""
+
+
+
+M50 L3217-3259
+SECTION 6 — AGENT COMMUNICATION & TASK EXECUTION CONTRACTS
+Every task must have a unique ID.
+Every agent report must contain:
+* Task ID
+* Agent ID
+* Opportunity ID
+* Book Project ID, if applicable
+* Objective
+* Input references
+* Findings
+* Supporting evidence IDs
+* Source timestamps
+* Evidence confidence
+* Contradictory findings
+* Financial or compliance risks
+* Missing information
+* Recommended action
+* Blocking issues
+* Next task requirements
+* Completion status
+Use machine-validated data schemas.
+TASK STATES
+PENDING → READY → RUNNING → REVIEW → COMPLETED
+Additional states:
+* BLOCKED
+* RETRYING
+* FAILED
+* CANCELLED
+* AWAITING_APPROVAL
+Implement:
+* Task dependency validation
+* Idempotent execution
+* Retry limits
+* Timeouts
+* Task ownership
+* Execution checkpoints
+* Error logging
+* Cost tracking
+* Safe cancellation
+* Interrupted-job recovery
+Multiple agents must not concurrently modify the same artifact without file ownership or conflict protection.
+When research agents disagree, the Commander must preserve the disagreement and identify what evidence could resolve it.
+A repeated claim from several agents is not independent verification when all agents rely on the same underlying source.
+
+M50 L3376-3389
+8.5 INTEGRATION REGISTRY
+Implement these states:
+* DISCOVERED
+* PROPOSED
+* APPROVED_FOR_INSTALL
+* INSTALLED
+* AWAITING_AUTHORIZATION
+* AUTHORIZED
+* ENABLED
+* DISABLED
+* REJECTED
+Only ENABLED integrations may be used operationally within their approved permissions.
+Record approval events in a local audit log.
+Never include credentials in logs.
+
+M50 L5904-5915
+7.5 — Handoff lifecycle
+Preserve the existing lifecycle.
+Where none exists, recommend:
+PROPOSED → ACKNOWLEDGED → IN_PROGRESS → COMPLETED
+Also support:
+* BLOCKED.
+* REJECTED.
+* CANCELLED.
+A written message is not proof of delivery.
+Delivery is not proof of acknowledgment.
+Acknowledgment is not proof of completion.
+Completion requires evidence.
+
+M50 L7050-7060
+PART 21 — RECOVERY ASSURANCE & DRILLS
+21.1 — Readiness statuses
+Use:
+* DOCUMENTED.
+* BACKUP IDENTIFIED.
+* BACKUP VERIFIED.
+* RESTORE TESTED.
+* OPERATIONALLY VERIFIED.
+* BLOCKED.
+* NOT TESTED.
+Record evidence for each achieved level."
+ISS-08	Which version of metadata is covered by the independent release review?	Owner resolved · A04	Agent 12 rechecks previously reviewed metadata fields changed during listing preparation before the publisher approves release.	The nine-stage pipeline names metadata review before listing preparation. A changed title, description or keyword could be published after the review of an earlier version.	Review draft metadata then verify the final version, or bind review to final artifact versions and reopen changed items. The source does not specify this dependency in full.	3085-3112,3736-3743,3901-3926,3929-3950	P3085,P3697,P3738,P3740,P3742,P3901,P3929	"M50 L3085-3112
+AGENT 12 — KDP COMPLIANCE OFFICER
+Role: Independent Publishing Policy and Quality Gatekeeper
+Review:
+* Copyright
+* Trademark risks
+* Content originality
+* Permissions
+* Image licensing
+* AI-generated content disclosure requirements
+* Relevant low-content rules
+* Public-domain requirements where applicable
+* Book metadata
+* Current KDP content guidelines
+* Interior formatting
+* Cover requirements
+* Print specifications
+* Reader-facing content quality
+* Misleading descriptions
+* Applicable specialist-content risks
+Issue:
+* PASS
+* CONDITIONAL
+* FAIL
+* UNKNOWN
+This agent has authority to block release readiness.
+Do not claim official Amazon certification or guaranteed acceptance.
+Output: KDP Compliance & Release Readiness Audit.
+________________
+
+M50 L3736-3743
+STAGE 6 — TECHNICAL VALIDATION
+Validate actual production artifacts.
+STAGE 7 — INDEPENDENT COMPLIANCE REVIEW
+Agent 12 reviews content, metadata, policy requirements, and technical specifications.
+STAGE 8 — LISTING & LAUNCH PREPARATION
+Agent 13 creates accurate metadata and a compliant launch plan.
+STAGE 9 — HUMAN RELEASE APPROVAL
+The publisher must explicitly authorize final publishing actions.
+
+M50 L3901-3926
+SECTION 18 — KDP COMPLIANCE & INTELLECTUAL PROPERTY
+Agent 12 must independently verify applicable current official Amazon KDP requirements.
+Review:
+* Content policies
+* Publishing quality guidelines
+* AI-generated content disclosure requirements
+* Metadata rules
+* Copyright ownership
+* Trademarks
+* Permissions
+* Image licensing
+* Public-domain content rules where applicable
+* Low-content requirements
+* Print specifications
+* Ebook specifications
+* Reader-facing accuracy
+* Misleading claims
+* Duplicate or minimally differentiated content
+* Relevant category requirements
+Use official KDP documentation when accessible.
+Record policy references and verification dates.
+Do not claim permanent compliance because policies may change.
+Do not claim official KDP certification.
+Do not guarantee publication acceptance.
+If a requirement cannot be verified, mark it UNKNOWN and specify the manual check required.
+________________
+
+M50 L3929-3950
+SECTION 19 — LISTING, LAUNCH & MARKET POSITIONING
+Agent 13 must develop:
+* Accurate titles and subtitles
+* Relevant keyword candidates
+* Category recommendations
+* Honest book descriptions
+* Back-cover copy
+* Target-reader positioning
+* Competitive differentiation statements
+* Launch milestones
+* Appropriate promotional opportunities
+* Advertising test scenarios
+Create practical 7-, 14-, and 30-day launch plans where appropriate.
+Never recommend:
+* Review manipulation
+* Misleading titles
+* Deceptive keyword stuffing
+* False endorsements
+* Unauthorized competitor branding
+* Unsupported sales claims
+* Policy-violating promotions
+Require human authorization before spending or submitting books for publication."
+ISS-09	Which historical “begin now” directive controls when coding may start?	Resolved by reconstruction assignment and source contexts	Retain commissioning, first-run and milestone instructions as historical implementation requirements. Current assignment has no production build authority.	Historical universal, KDP and documentation implementation directives overlap the controller's initial hard stop and the current reconstruction-only assignment.	Interpret each directive in its historical context and apply approved project-control prerequisites before later implementation; or define alternative explicit precedence with owner approval.	1404-1433,1466-1485,1524-1553,4717-4767,4865-4893,7761-7805,9195-9221	P1404,P1466,P1485,P1524,P4717,P4865,P7761,P9158	"M50 L1404-1433
+SECTION 29 — REQUIRED FIRST-RUN BEHAVIOR
+When this prompt is executed in Cursor:
+STEP 1
+Inspect the current workspace.
+STEP 2
+Identify existing agent, MCP, plugin, and Supermemory configurations.
+STEP 3
+Inspect existing KDP-PIN and other available system specifications.
+STEP 4
+Create a concrete architecture and implementation plan.
+STEP 5
+Build the universal core scaffold.
+STEP 6
+Implement the real Commander and dynamic agent dispatcher.
+STEP 7
+Integrate existing Supermemory functionality without replacing it.
+STEP 8
+Implement the user-controlled MCP/plugin approval engine.
+STEP 9
+Create the Domain-Pack system.
+STEP 10
+Import KDP-PIN as the first complete Domain Pack.
+STEP 11
+Validate the architecture using a second Domain Pack.
+STEP 12
+Run end-to-end tests.
+STEP 13
+Report actual verification results.
+Do not install new tools, MCP servers, plugins, external services, or executable dependencies without explicit approval.
+Continue working on independent tasks whenever possible while awaiting required approval.
+
+M50 L1466-1485
+FINAL ACTIVATION DIRECTIVE
+UNIVERSAL COMMANDER — BEGIN UAN-CORE IMPLEMENTATION.
+Build a reusable multi-agent operating system inside Cursor.
+Use the existing Supermemory connection.
+Implement genuine on-demand agent activation.
+Implement explicit MCP, plugin, dependency, and external integration approval controls.
+Build a Domain-Pack architecture that allows the same core system to power different specialized agent networks without rewriting the underlying infrastructure.
+Preserve KDP-PIN 4.2 as the first complete Domain Pack.
+Support additional systems using configurable specialist agents, workflows, tools, memory, scoring, quality checks, and reports.
+Begin implementing Milestone 1 immediately after inspecting the current workspace.
+DO NOT STOP AFTER WRITING AN ARCHITECTURE DOCUMENT.
+Create working components, tests, and documented interfaces.
+DO NOT CLAIM IMPLEMENTATION SUCCESS WITHOUT EXECUTION EVIDENCE.
+THE ULTIMATE OBJECTIVE
+Create an expandable AI operations framework capable of supporting many specialized multi-agent businesses and workflows.
+ONE CORE. MULTIPLE DOMAINS. SPECIALIZED AGENTS. SHARED INTELLIGENCE. CONTROLLED EXECUTION. VERIFIED RESULTS.
+BEGIN IMPLEMENTATION.
+
+
+This is one of many upgrades that might possibly be added to whole system.
+
+M50 L1524-1553
+2. INITIAL HARD GATE — NO CODING
+
+
+If the complete project-control system and build plan do not already exist:
+
+
+DO NOT CODE.
+
+
+Your first actions MUST be:
+
+
+1. Read the entire Master Prompt.
+2. Audit every section, subsection, requirement, constraint, dependency, research requirement, deliverable, and completion condition.
+3. Extract every mandatory requirement.
+4. Assign every requirement a unique ID.
+5. Create the complete requirements matrix.
+6. Create the complete hierarchical project plan.
+7. Create the dependency graph.
+8. Create the critical-path document.
+9. Create the master progress checklist.
+10. Create ""PROJECT_STATE.yaml"".
+11. Create the checkpoint/recovery system.
+12. Create the compliance validator.
+13. Perform the initial compliance audit.
+14. Create the Master Prompt coverage report.
+15. Identify the first legitimately authorized task.
+16. STOP.
+
+
+
+M50 L4717-4767
+SECTION 29 — REQUIRED FIRST-RUN BEHAVIOR IN CURSOR
+When this prompt is first executed:
+STEP 1 — INSPECT THE WORKSPACE
+Inspect:
+* Existing repository
+* Current technology stack
+* Cursor agent capabilities
+* Existing agent configurations
+* Available tools
+* Configured MCP servers
+* Existing plugins
+* Supermemory integration
+* Existing project dependencies
+Preserve working components.
+Do not uninstall, overwrite, or replace working integrations unnecessarily.
+STEP 2 — ESTABLISH THE ARCHITECTURE
+Determine:
+* Which Cursor multi-agent features are actually available
+* How independent agents can be invoked
+* How task dispatch can be implemented
+* How approval checks can be enforced
+* Which data storage components already exist
+* Which additional components are necessary
+Do not assume unsupported Cursor features exist.
+STEP 3 — CREATE THE IMPLEMENTATION PLAN
+Produce a concise technical plan organized by milestone.
+Identify:
+* Existing usable components
+* Missing components
+* Dependencies
+* Implementation sequence
+* Acceptance criteria
+* Integration requirements
+* Technical risks
+STEP 4 — AUDIT EXISTING INTEGRATIONS
+Identify authorized tools already available.
+Find potentially useful additions.
+Classify each integration:
+* ALREADY CONFIGURED
+* ESSENTIAL BUT MISSING
+* RECOMMENDED
+* OPTIONAL
+* UNNECESSARY
+Do not install anything new without permission.
+STEP 5 — REQUEST REQUIRED APPROVALS
+For missing essential integrations, prepare approval requests.
+Continue implementing independent components while waiting for necessary authorization.
+Do not request unrelated integrations prematurely.
+STEP 6 — BUILD THE CORE NETWORK
+Implement:
+* Publishing Commander
+
+M50 L4865-4893
+SECTION 32 — FINAL ACTIVATION DIRECTIVE
+PUBLISHING COMMANDER — ACTIVATE KDP-PIN 4.2 IMPLEMENTATION.
+You are authorized to inspect the existing Cursor project and plan the implementation.
+You are not authorized to install new MCP servers, plugins, external services, or executable dependencies without my approval.
+You are not authorized to modify existing account permissions, purchase services, spend advertising funds, or publish books without explicit authorization.
+Begin by inspecting the existing environment and verifying its supported multi-agent capabilities.
+Preserve the working Supermemory integration.
+Build the central orchestrator, agent registry, task dispatcher, and intelligent on-demand agent activation system.
+Ensure the Commander selects only the agents required for each task.
+Implement and test integration approval protections.
+Identify additional MCP servers, plugins, APIs, or tools that could materially improve the system. Present approval requests before installation or authorization.
+Continue with the verified milestone plan.
+At every milestone, report:
+* Components implemented
+* Files created or modified
+* Tests executed
+* Tests passed or failed
+* Active limitations
+* Integration approvals needed
+* Resource concerns
+* Next implementation priorities
+DO NOT STOP AT ARCHITECTURAL DOCUMENTATION. BUILD THE WORKING SYSTEM.
+DO NOT CLAIM SUCCESS WITHOUT EXECUTION EVIDENCE.
+ULTIMATE MISSION
+Build an intelligent, persistent, coordinated multi-agent publishing operation that can:
+DISCOVER → RESEARCH → VALIDATE → RANK → CHALLENGE → DEVELOP → CREATE → AUDIT → LAUNCH → MEASURE → LEARN → IMPROVE
+The system must prioritize genuine book-buying demand, commercially promising underserved niches, early-entry opportunities, professional book quality, KDP compliance, operational efficiency, and verified results.
+The network must become better informed through accumulated research and historical outcomes while keeping the publisher in complete control of external integrations, financial commitments, and final publishing decisions.
+BEGIN IMPLEMENTING MILESTONE 1 NOW.
+
+M50 L7761-7805
+PART 33 — FINAL MASTER EXECUTION DIRECTIVE
+Your assignment is to establish a fully integrated, enterprise-grade documentation, knowledge integrity, client implementation, operations, security, and disaster recovery assurance capability inside my existing AI Voice Agent project in Cursor.
+THIS IS AN ADDITIVE AGENT UPGRADE.
+You may create new specialist agents.
+You may register them.
+You may create their cards.
+You may add them to appropriate squads.
+You may update coordination files necessary for integration.
+You may update documentation files.
+You may add documentation-specific validation and automation.
+You may extend existing agents with closely related specialist capabilities when that provides a better architecture.
+However:
+DO NOT REWRITE THE EXISTING APPLICATION.
+DO NOT REPLACE ESTABLISHED AGENTS.
+DO NOT REWRITE ESTABLISHED AGENT INSTRUCTIONS.
+DO NOT REMOVE EXISTING CAPABILITIES.
+DO NOT CHANGE UNRELATED AGENT TOOLS, PERMISSIONS, MODELS, RESPONSIBILITIES, OR EXECUTION SETTINGS.
+DO NOT REPLACE THE EXISTING COORDINATION SYSTEM.
+DO NOT RESTRUCTURE THE PROJECT UNNECESSARILY.
+DO NOT MODIFY PRODUCTION FUNCTIONALITY.
+DO NOT PERFORM DESTRUCTIVE OPERATIONS.
+DO NOT CLAIM SUCCESS WITHOUT EVIDENCE.
+BEGIN EXECUTION
+1. Perform a read-only audit.
+2. Establish the preservation baseline.
+3. Identify existing agent capabilities.
+4. Determine whether to add agents, extend existing agents, or use a hybrid architecture.
+5. Create only the specialist capabilities genuinely needed.
+6. Register new agents.
+7. Create or update relevant agent cards.
+8. Integrate specialists with appropriate squads.
+9. Extend coordination metadata without replacing established mechanisms.
+10. Establish documentation ownership and governance.
+11. Maintain authoritative project documentation.
+12. Implement documentation impact assessments.
+13. Implement supported drift detection.
+14. Implement documentation quality checks.
+15. Complete client implementation documentation.
+16. Complete operational runbooks.
+17. Complete disaster recovery documentation.
+18. Establish backup and recovery readiness tracking.
+19. Perform safe validation.
+20. Verify established agents remain unchanged except for authorized additive extensions.
+21. Verify application functionality remains untouched.
+22. Report actual results, remaining risks, and required manual setup.
+
+M50 L9195-9221
+
+Apply the complete Master Prompt Compliance Controller.
+
+Track every original requirement.
+
+Do not discard requirements because of overlap.
+
+Do not claim unsupported functionality.
+
+Do not claim implementation success without evidence.
+
+Begin with workspace inspection, source requirements
+registration, and preservation analysis.
+
+Continue through the verified implementation plan.
+
+ONE UNIVERSAL CORE.
+ONE COORDINATED PUBLISHING NETWORK.
+FIFTEEN PRESERVED KDP AGENTS.
+SPECIALIZED ON-DEMAND CAPABILITIES.
+SHARED INTELLIGENCE.
+CONTROLLED AUTOMATION.
+HUMAN AUTHORIZATION.
+VERIFIED RESULTS.
+
+BEGIN IMPLEMENTATION.
+"
+ISS-10	What is the effective retry cap, and when may an alternate model run?	Source preference and configuration left explicit	Preserve two identical-operation retries as the stated recommended ceiling. Configurable task budgets still apply. Irreversible actions need reconciliation before retry. Compatibility and existing model permissions govern any proposed fallback. The deployment must determine eligible models; paid access cannot be inferred.	Generic configurable limits coexist with two retries for identical operations. Fallback could change cost, privacy or actual execution ownership.	Scope the cap to identical operations, stricter budgets and sensitive actions first, and restrict fallback to authorized compatible models; or retain recommendation-only status. Neither option establishes actual model availability.	461-475,515-517,1227-1236,2807-2812,8580-8602,9146-9156	P0438,P0477,P1213,P2807,P8557,P9146	"M50 L461-475
+RESOURCE OPTIMIZATION
+Default maximum specialist concurrency: three tasks.
+Make it configurable.
+Prevent:
+* Unnecessary agent activation
+* Repeated research
+* Duplicate tool calls
+* Redundant memory retrieval
+* Excessive context transfer
+* Unbounded agent recursion
+* Infinite revision loops
+* Unnecessary background polling
+Track resource consumption where supported.
+________________
+
+
+M50 L515-517
+Implement idempotency where side effects could otherwise repeat.
+Require explicit bounded retry behavior.
+________________
+
+M50 L1227-1236
+Implement configurable limits for:
+* Maximum concurrent tasks
+* Task timeout
+* Retry count
+* Agent delegation depth
+* Tool calls
+* Estimated token expenditure
+* External service spending
+* Workflow duration
+If budgets are exceeded, stop or request appropriate authorization rather than continuing without limits.
+
+M50 L2807-2812
+3.4 CONCURRENCY
+Begin with a configurable limit of three simultaneous specialist tasks unless inspection of the environment establishes a better justified configuration.
+Use parallel execution when tasks are independent.
+Use sequential execution when later tasks require earlier findings.
+Do not exceed approved model, tool, or financial usage budgets.
+Implement cancellation, timeouts, retries, and safe task resumption.
+
+M50 L8580-8602
+Design safeguards against:
+Agent → n8n → Agent → n8n → Agent recursive execution.
+Require:
+* Execution correlation IDs.
+* Maximum task depth.
+* Maximum workflow invocation counts.
+* Maximum cumulative runtime.
+* Per-tenant execution budgets.
+* Token usage budgets.
+* Recursion detection.
+* Loop detection.
+* Emergency circuit breakers.
+Irreversible Actions
+Distinguish between retry-safe and non-retry-safe operations.
+Avoid blindly retrying:
+* Payments.
+* Customer communications.
+* Record deletion.
+* External submissions.
+* Access changes.
+* Other irreversible actions.
+Apply idempotency or reconciliation mechanisms where possible.
+________________
+
+M50 L9146-9156
+6. Recommended safeguards for your multi-agent system
+Regardless of which model ultimately works, your universal multi-agent system should have these protections built into its orchestration layer:
+* Duplicate tool-call detection.
+* Maximum two retries for identical operations.
+* Automatic termination of nonproductive loops.
+* Context utilization monitoring.
+* Task progress checkpoints.
+* Verification of actual tool results.
+* Per-agent execution limits.
+* Automatic fallback to another compatible model when appropriate.
+These safeguards should be enforced programmatically, not merely suggested in an agent's prompt."
+ISS-11	Which Cursor dispatch, delivery acknowledgment, Supermemory isolation, schedulers and provider connections are operational in the target workspace?	Runtime evidence pending	No claim about actual Cursor invocation, delivery, durable writes or automated scheduling follows from this review. Use documented verification and fallback behavior.	The texts are specifications; model retrieval, parallel execution, real message delivery, and backups require evidence in the intended environment.	Record capabilities as unverified or inspect a separately supplied runtime in the proper stage. Preserve documented fallbacks and verification requirements.	520-554,2682-2694,2787-2812,3548-3571,5160-5173,5842-5930,7248-7256	P0520,P2678,P2787,P2807,P3548,P4905,P5842,P7208	"M50 L520-554
+SECTION 10 — UNIVERSAL SUPERMEMORY ARCHITECTURE
+Supermemory is already configured in Cursor.
+REUSE THE EXISTING INTEGRATION.
+Do not reinstall or replace it.
+Inspect and verify available capabilities before using them.
+MEMORY RESPONSIBILITIES
+Supermemory handles durable semantic intelligence.
+Structured operational storage handles:
+* Tasks
+* Workflow states
+* Numeric data
+* Financial calculations
+* Approvals
+* Audit records
+* Execution metrics
+Project artifact storage handles:
+* Documents
+* Reports
+* Code
+* Manuscripts
+* Design assets
+* Generated files
+CROSS-DOMAIN MEMORY SEPARATION
+Implement logical namespaces for:
+* Global reusable knowledge
+* Domain-specific knowledge
+* Project-specific knowledge
+* Sensitive restricted knowledge
+Use actual supported Supermemory filtering, namespaces, or equivalent available mechanisms.
+If strict isolation cannot be verified, do not claim it exists. Use a safer project-isolation approach and document the limitation.
+For example:
+* KDP projects should retrieve relevant publishing intelligence.
+* Voice-agent projects should retrieve relevant voice-agent intelligence.
+* General engineering projects should retrieve reusable software architecture lessons.
+Do not expose private information from unrelated projects merely because it is stored in the same memory service.
+
+M50 L2682-2694
+Before implementing memory functionality:
+1. Inspect the existing Cursor workspace.
+2. Identify existing Cursor agent mechanisms and configurations.
+3. Identify available MCP servers and plugins.
+4. Locate and inspect the existing Supermemory connection.
+5. Determine its actual supported capabilities.
+6. Verify authorized memory retrieval.
+7. Verify supported memory writes using a harmless, identifiable test record within existing permissions.
+8. Preserve existing credentials and settings.
+9. Reuse the installed integration.
+10. Build a lightweight, validated memory adapter around its existing interface.
+Never invent Supermemory methods, configuration paths, API capabilities, or supported features.
+If a desired feature is unavailable, document the limitation and implement a safe alternative where appropriate.
+
+M50 L2787-2812
+3.3 AGENT EXECUTION REQUIREMENTS
+Every agent must have:
+* Unique agent ID
+* Dedicated role instructions
+* Explicit capabilities
+* Defined tool permissions
+* Input schema
+* Output schema
+* Completion criteria
+* Resource limits
+* Timeout behavior
+* Retry policy
+* Memory-access policy
+* Source attribution requirements
+* Escalation path
+* Logging
+* Assigned task ownership
+Use the real independent agent-execution capabilities supported by the installed Cursor environment.
+If a specific capability is not supported, implement a clearly identified fallback.
+Do not falsely describe sequential role execution as independently parallel agents.
+3.4 CONCURRENCY
+Begin with a configurable limit of three simultaneous specialist tasks unless inspection of the environment establishes a better justified configuration.
+Use parallel execution when tasks are independent.
+Use sequential execution when later tasks require earlier findings.
+Do not exceed approved model, tool, or financial usage budgets.
+Implement cancellation, timeouts, retries, and safe task resumption.
+
+M50 L3548-3571
+SECTION 11 — COMPETITOR & MARKET SATURATION INTELLIGENCE
+Build an ongoing research component capable of tracking historical observations when authorized data and execution scheduling are available.
+Monitor:
+* Relevant book counts
+* New relevant titles
+* Competing formats
+* Listed prices
+* Reviews and review themes
+* Cover quality
+* Product positioning
+* Search relevance
+* Buyer complaints
+* Changes in marketplace competitiveness
+Use timestamped snapshots.
+Differentiate:
+* Low competition with credible demand
+* Low competition with no demonstrated demand
+* Strong demand with weak existing books
+* Strong demand with highly competitive offerings
+* Fast-growing competition
+* Declining interest
+Do not invent competition counts or sales estimates.
+No continuous monitoring should be claimed unless an authorized scheduler and source access have actually been configured.
+________________
+
+M50 L5160-5173
+0.11 — NO FABRICATED CAPABILITIES OR RESULTS
+Never claim that:
+* An agent is running because its definition exists.
+* An agent received a message merely because a file was created.
+* An agent acknowledged a task without evidence.
+* A background process is active without a verified trigger.
+* Documentation is accurate merely because it was generated.
+* A command works without appropriate verification.
+* A backup is usable without supporting evidence.
+* A recovery procedure passed without actual restoration.
+* A client feature exists because it was requested.
+* A third-party integration is operational without verification.
+* Independent recovery documentation exists without confirming its location.
+Use evidence-backed statuses throughout implementation.
+
+M50 L5842-5930
+PART 7 — MULTI-AGENT COMMUNICATION ARCHITECTURE
+Use the existing coordination system wherever possible.
+7.1 — Available approaches
+Option A — Native Cursor capabilities
+Use verified native delegation, subagents, parallel execution, or messaging where available.
+Option B — Shared repository communication
+Use structured messages, tasks, handoffs, and shared context.
+Option C — MCP-based coordination
+Use an existing verified MCP coordination mechanism where appropriate.
+Option D — External orchestration
+Consider only if existing mechanisms cannot satisfy required capabilities and additional infrastructure is authorized.
+7.2 — Selection criteria
+Compare:
+* Availability.
+* Complexity.
+* Reliability.
+* Persistence.
+* Message discovery.
+* Acknowledgment.
+* Concurrency.
+* Worktree compatibility.
+* Security.
+* Maintenance burden.
+* Operational overhead.
+* Extensibility.
+Prefer the simplest reliable supported solution.
+7.3 — Handoff requirements
+Each handoff must include:
+* Unique ID.
+* Sending agent.
+* Intended receiving agent.
+* Creation timestamp with timezone.
+* Message type.
+* Subject.
+* Related task.
+* Priority.
+* Background.
+* Supporting evidence.
+* Requested action.
+* Affected components.
+* Relevant files.
+* Dependencies.
+* Current status.
+* Acknowledgment.
+* Response.
+* Result.
+* Resolution evidence.
+7.4 — Message types
+Support existing equivalents of:
+* DOCUMENTATION_UPDATE.
+* DOCUMENTATION_REVIEW.
+* DOCUMENTATION_DRIFT.
+* TECHNICAL_CLARIFICATION.
+* FEATURE_DOCUMENTATION.
+* CLIENT_IMPLEMENTATION_UPDATE.
+* RUNBOOK_UPDATE.
+* RECOVERY_RISK.
+* BACKUP_VERIFICATION.
+* DOCUMENTATION_BLOCKER.
+* TEST_EVIDENCE.
+* DECISION_REFERENCE.
+Do not introduce unnecessary message types if the existing schema supports the same purpose.
+7.5 — Handoff lifecycle
+Preserve the existing lifecycle.
+Where none exists, recommend:
+PROPOSED → ACKNOWLEDGED → IN_PROGRESS → COMPLETED
+Also support:
+* BLOCKED.
+* REJECTED.
+* CANCELLED.
+A written message is not proof of delivery.
+Delivery is not proof of acknowledgment.
+Acknowledgment is not proof of completion.
+Completion requires evidence.
+7.6 — Message discovery
+Document:
+1. How messages are created.
+2. Where they are stored.
+3. How recipients discover them.
+4. How acknowledgment occurs.
+5. How task ownership is established.
+6. How processing begins.
+7. How progress is recorded.
+8. How blockers are escalated.
+9. How results are shared.
+10. How messages are closed.
+If direct communication is unavailable, use explicit inbox inspection, polling, or coordinator-driven review.
+Do not describe persistent files as automatic real-time messaging.
+________________
+
+M50 L7248-7256
+Agent instructions do not automatically establish continuous execution.
+Use verified:
+* CI triggers.
+* Scheduled tools.
+* Agent invocation mechanisms.
+* Existing automation.
+If automation is unavailable, document manual procedures.
+Do not claim continuous monitoring without a verified trigger.
+________________"
+ISS-12	Which n8n execution and commercial model is viable and needed?	Deployment decision deferred by source	Evaluate edition, policy, licensing, measured costs and actual isolation before choosing a deployment or permitting sensitive data. No model is selected.	Edition, data sensitivity, grant scope, actual pricing and delivery model affect isolation, cost and licensing.	Internal automation, dedicated customer execution, customer-hosted, managed or shared delivery have materially different obligations. Native backend/agent execution remains an option per operation.	8098-8185,8298-8332,8460-8508,8633-8676,8788-8800	P8098,P8298,P8460,P8605,P8645,P8732	"M50 L8098-8185
+6. PHASE TWO — SECURE n8n INTEGRATION ARCHITECTURE
+Design an integration model in which n8n cannot become an unrestricted gateway into the core platform.
+6.1 Dedicated Automation Boundary
+Evaluate deployment patterns that isolate n8n from critical platform services.
+Consider:
+* Dedicated containers or workloads.
+* Separate worker processes.
+* Network segmentation.
+* Restricted service accounts.
+* Dedicated execution queues.
+* Private service-to-service communication.
+* Restricted database access.
+* Application-level authorization.
+* Customer-specific execution boundaries.
+* Separate production and development environments.
+Do not assume containers alone provide sufficient isolation against hostile executable code.
+For high-risk execution, evaluate stronger runtime boundaries or dedicated customer deployments.
+6.2 Dedicated Automation Gateway
+Design a controlled gateway between the main platform and n8n.
+The gateway should enforce:
+* Identity verification.
+* Tenant authorization.
+* Workflow allowlisting.
+* Action-level permissions.
+* Input schema validation.
+* Output schema validation.
+* Payload size limits.
+* Data classification requirements.
+* Rate limits.
+* Concurrency quotas.
+* Execution timeouts.
+* Idempotency.
+* Request correlation.
+* Auditable execution metadata.
+Avoid exposing n8n's general administrative API directly to agents or customers.
+6.3 No Unrestricted Internal Access
+n8n workers must not automatically receive access to:
+* Platform-wide databases.
+* Infrastructure control planes.
+* Internal administration endpoints.
+* Production secret stores.
+* Other customers' files.
+* Orchestrator control interfaces.
+* Source repositories.
+* Cloud metadata services.
+* Container or host control sockets.
+Use narrow, explicitly authorized interfaces.
+6.4 Restricted Network Egress
+Evaluate outbound traffic controls that prevent workflows from sending sensitive information to unauthorized destinations.
+Consider:
+* Explicitly approved destinations.
+* Egress proxies.
+* DNS and network-layer restrictions.
+* SSRF defenses.
+* Restrictions on private and link-local addresses.
+* Cloud metadata endpoint protection.
+* Redirect validation.
+* Per-tenant destination policies.
+* Domain and IP validation where appropriate.
+Avoid relying only on application-level URL checks.
+6.5 Secure Webhook Design
+For every webhook, evaluate:
+* Strong caller authentication.
+* Signature verification where supported.
+* Replay protection.
+* Timestamp and nonce validation.
+* Request size limits.
+* Strict schema validation.
+* Rate limiting.
+* Secret rotation.
+* Sensitive payload handling.
+* Endpoint exposure.
+* Error response hygiene.
+Do not treat obscure or difficult-to-guess webhook URLs as sufficient authentication.
+6.6 Workflow Access Control
+Establish explicit policies for:
+* Who can create workflows.
+* Who can edit workflows.
+* Who can activate workflows.
+* Who can execute workflows.
+* Who can inspect execution records.
+* Who can access credentials.
+* Who can export workflow definitions.
+* Who can publish automation templates.
+* Who can approve workflow changes.
+Verify which controls n8n supports natively in the selected edition and deployment model.
+Where native controls are insufficient, enforce additional controls outside n8n or select a more isolated deployment model.
+________________
+
+M50 L8298-8332
+8. PHASE FOUR — TENANT ISOLATION AND CUSTOMER PROTECTION
+The platform must not allow one customer's automation to access another customer's information or infrastructure.
+Evaluate three deployment models:
+Model A: Shared Multi-Tenant Infrastructure
+Shared infrastructure with strong application-level and storage-level isolation.
+Model B: Isolated Customer Execution
+Shared platform management with separate n8n execution environments, credentials, and resource boundaries for customers.
+Model C: Dedicated Customer Deployment
+Independent customer-specific infrastructure with dedicated automation services and data stores.
+For each model, evaluate:
+* Isolation strength.
+* Operational cost.
+* Licensing implications.
+* Security risks.
+* Customer customization.
+* Upgrade complexity.
+* Scalability.
+* Incident blast radius.
+* Regulatory suitability.
+* Customer data ownership.
+Do not assume a shared n8n instance provides enforceable tenant isolation without validating the actual edition, permissions model, credential boundaries, and operational design.
+Mandatory Tenant Protection Controls
+Design:
+* Tenant-aware authentication.
+* Tenant-scoped authorization.
+* Tenant-scoped workflow identities.
+* Tenant-specific credentials.
+* Tenant-specific execution ownership.
+* Tenant-aware data access.
+* Tenant-specific quotas.
+* Tenant-aware audit logging.
+* Secure tenant provisioning and deletion.
+Tenant identity must come from trusted, validated identity context rather than merely from a workflow payload field.
+Prevent cross-tenant access through incorrect IDs, caches, logs, queues, webhooks, storage paths, or workflow execution references.
+Require automated cross-tenant isolation tests.
+
+M50 L8460-8508
+12. PHASE EIGHT — AUTOMATION OPPORTUNITY ENGINEERING
+Now evaluate where n8n can improve the existing system.
+Review:
+* Data intake.
+* Event processing.
+* Task creation.
+* Agent triggering.
+* Workflow scheduling.
+* API calls.
+* CRM integrations.
+* ERP integrations.
+* Email processing.
+* Document pipelines.
+* Customer notifications.
+* Reporting.
+* Approval processes.
+* Data transformations.
+* Repetitive operational actions.
+* Customer onboarding.
+* Customer provisioning.
+* Billing integrations.
+* Monitoring.
+* Incident notifications.
+* Maintenance operations.
+* External system synchronization.
+* Integration error recovery.
+For every opportunity, select:
+A. Native agent execution
+B. Core backend execution
+C. n8n workflow execution
+D. Hybrid execution
+E. External specialized service
+Do not assume n8n is superior to native code for latency-sensitive, high-volume, complex transactional, or security-critical operations.
+Automation Evaluation Matrix
+Score each candidate based on:
+* Expected performance improvement.
+* Operational simplicity.
+* Security impact.
+* Sensitive data exposure.
+* Reliability.
+* Cost.
+* Maintainability.
+* Customer configuration needs.
+* Workflow reusability.
+* Vendor dependency.
+* Failure recovery.
+* Implementation complexity.
+Provide a recommended implementation and explain why alternatives were rejected.
+________________
+
+M50 L8633-8676
+Model the tradeoffs among:
+* Per-customer deployment.
+* Shared hosting.
+* Dedicated workers.
+* Managed automation hosting.
+* Customer-hosted automation.
+* Included workflow usage.
+* Metered workflow usage.
+Use verifiable cost inputs rather than invented prices.
+________________
+
+
+16. PHASE TWELVE — COMMERCIAL LICENSING AND DEPLOYMENT
+Analyze how n8n can legally and practically be incorporated into a commercial product.
+Evaluate:
+1. Using n8n as an internal component of a hosted service.
+2. Providing customer-facing automation features powered by n8n.
+3. Embedding n8n into commercial software.
+4. Distributing n8n with customer installations.
+5. White-label deployment.
+6. Hosting n8n for customers.
+7. Customer-managed n8n instances.
+8. Offering commercial automation templates.
+9. Modifying and redistributing components.
+10. Providing automation as a paid service.
+Distinguish:
+* Confirmed permissions.
+* Version-specific or edition-specific features.
+* Unverified licensing questions.
+* Situations requiring legal review or direct vendor clarification.
+Do not assume source availability grants unrestricted commercial redistribution rights.
+If the licensing model makes a particular architecture unsuitable, propose compliant alternatives.
+Deployment Targets
+Evaluate:
+* Single-tenant SaaS.
+* Multi-tenant SaaS.
+* Dedicated managed installations.
+* Customer-managed installations.
+* Private-cloud deployments.
+* On-premises deployments.
+* Hybrid deployments.
+* Air-gapped or restricted-connectivity environments.
+Design a configurable deployment strategy rather than maintaining completely separate products where avoidable.
+________________
+
+M50 L8788-8800
+Security Acceptance Gates
+Block production release when:
+* A known critical cross-tenant vulnerability remains unresolved.
+* Untrusted workflows can access platform-wide credentials.
+* Unauthorized users can invoke privileged workflows.
+* Sensitive data leaks through execution history contrary to policy.
+* Workflow execution bypasses required authorization.
+* Unapproved modules can execute privileged operations.
+* Mandatory rollback and emergency controls fail.
+* High-risk changes have not completed required security testing.
+Define severity, exceptions, time limits, compensating controls, and accountable approval processes.
+Never mark security controls as passing without actual verification evidence.
+________________"
+ISS-13	What prior discussion supplied the standalone item numbered 6 on model safeguards?	Source gap retained	Item 6 is a standalone addendum. Earlier items are unavailable in the supplied texts.	Earlier numbered items and model comparison are absent from both supplied KDP copies. The fragment itself contains usable numeric and operational requirements.	Preserve as a discrete addendum. A prior conversation could establish context if recovered; do not infer the missing items.	9127-9156	P9127,P9146	"M50 L9127-9156
+27. INITIAL RESPONSE INSTRUCTIONS
+Do not immediately generate a replacement architecture.
+Begin by requesting access to my existing multi-agent system's repository, architecture documentation, or source files.
+Then:
+1. Identify the technologies and structure of the existing implementation.
+2. Map the full task execution pipeline.
+3. Identify existing trust boundaries.
+4. Identify high-risk components and potential data exposure paths.
+5. Determine which existing operations might benefit from n8n.
+6. Highlight the most important unknowns.
+7. Recommend a secure reference architecture.
+8. Present the safest first proof-of-concept integration.
+9. Outline the evidence needed before processing real sensitive customer data.
+10. Establish the implementation roadmap.
+Ask follow-up questions only when the answers materially affect architecture, security, deployment, or commercial licensing.
+If implementation tools are available, use them to inspect, test, and verify changes.
+Your ultimate assignment is to transform my existing universal multi-agent system into a security-first, privacy-aware, commercially deployable, highly automated AI platform—without sacrificing isolation, reliability, modularity, maintainability, or control over sensitive customer information.
+
+
+6. Recommended safeguards for your multi-agent system
+Regardless of which model ultimately works, your universal multi-agent system should have these protections built into its orchestration layer:
+* Duplicate tool-call detection.
+* Maximum two retries for identical operations.
+* Automatic termination of nonproductive loops.
+* Context utilization monitoring.
+* Task progress checkpoints.
+* Verification of actual tool results.
+* Per-agent execution limits.
+* Automatic fallback to another compatible model when appropriate.
+These safeguards should be enforced programmatically, not merely suggested in an agent's prompt."
+ISS-14	Who leads each KDP squad, owns independent editorial review, and handles exceptions to QA?	Responsibilities retained; binding open	Commander coordinates without unnamed squad leaders. Preserve independent editorial/QA review, assigned ownership and escalation; the concrete reviewer and handling of individual conditional findings need a documented assignment before their affected work advances.	Only the Commander is named as network coordinator. Production stages specify editorial review, but a dedicated editorial identity and override rules for every conditional/unknown outcome are unspecified.	Keep named agents intact, document missing ownership, and decide procedures later. Creating an editor or five squad leads would change the roster.	2754-2812,2816-2825,3000-3027,3084-3112,3697-3743,3888-3898	P2754,P2763,P2787,P2807,P2816,P2817,P2824,P2825,P3000,P3026,P3027,P3084,P3085,P3697,P3738,P3740,P3742,P3747	"M50 L2754-2812
+SECTION 3 — REAL MULTI-AGENT SYSTEM ARCHITECTURE
+3.1 MANDATORY DYNAMIC AGENT ACTIVATION
+THIS IS A NON-NEGOTIABLE REQUIREMENT.
+The network has fifteen specialized agents, but those agents must not all run simultaneously.
+Implement an actual agent registry, task planner, dispatcher, dependency tracker, and execution controller.
+The system must activate only the individual agents necessary for the current task.
+Squads are logical organizational groups, not permanently running processes.
+An agent being registered does not mean it is executing.
+Inactive agents must not consume unnecessary model tokens, poll for work, or perform unrelated background research.
+3.2 CENTRAL ORCHESTRATOR
+AGENT 00 — PUBLISHING COMMANDER
+The Publishing Commander is the central task coordinator and decision controller.
+Responsibilities:
+* Understand user requests.
+* Classify task objectives.
+* Identify required specialist capabilities.
+* Select the smallest sufficient group of agents.
+* Avoid unnecessary duplicated research.
+* Retrieve relevant previous intelligence.
+* Build a task dependency graph.
+* Dispatch independent tasks concurrently when supported.
+* Wait for dependent tasks to receive required outputs.
+* Manage resource limits.
+* Track agent execution status.
+* Reconcile conflicting findings.
+* Enforce commercial approval gates.
+* Enforce compliance release gates.
+* Request human approval when necessary.
+* Preserve research outcomes and important decisions.
+* Consolidate completed work into user-facing results.
+The Commander must challenge unsupported conclusions.
+It must not automatically activate entire squads simply because one specialist is needed.
+The Commander itself should operate through an on-demand orchestration mechanism when feasible rather than requiring a permanently running model session.
+3.3 AGENT EXECUTION REQUIREMENTS
+Every agent must have:
+* Unique agent ID
+* Dedicated role instructions
+* Explicit capabilities
+* Defined tool permissions
+* Input schema
+* Output schema
+* Completion criteria
+* Resource limits
+* Timeout behavior
+* Retry policy
+* Memory-access policy
+* Source attribution requirements
+* Escalation path
+* Logging
+* Assigned task ownership
+Use the real independent agent-execution capabilities supported by the installed Cursor environment.
+If a specific capability is not supported, implement a clearly identified fallback.
+Do not falsely describe sequential role execution as independently parallel agents.
+3.4 CONCURRENCY
+Begin with a configurable limit of three simultaneous specialist tasks unless inspection of the environment establishes a better justified configuration.
+Use parallel execution when tasks are independent.
+Use sequential execution when later tasks require earlier findings.
+Do not exceed approved model, tool, or financial usage budgets.
+Implement cancellation, timeouts, retries, and safe task resumption.
+
+M50 L2816-2825
+SECTION 4 — COMPLETE 15-AGENT ORGANIZATION
+AGENT 00 — PUBLISHING COMMANDER
+Role: Chief Publishing Officer and Multi-Agent Orchestrator
+Coordinates the network, selects agents, manages approvals, tracks opportunities, resolves disagreements, and controls project progression.
+Primary Output: Commander Decision Report and Coordinated Execution Plan.
+________________
+
+
+SQUAD A — MARKET DISCOVERY & INTELLIGENCE
+AGENT 01 — EMERGING TREND RADAR
+
+M50 L3000-3027
+AGENT 08 — SKEPTICAL MARKET AUDITOR
+Role: Independent Red-Team Commercial Reviewer
+Challenge the findings of Agents 01–07.
+Investigate:
+* Misleading trend signals
+* Weak purchasing intent
+* Hidden competition
+* Market saturation
+* Insufficient audience size
+* Unrealistic production timelines
+* Poor book-format fit
+* Unsupported sales assumptions
+* Financial risks
+* Lack of meaningful differentiation
+* Short-lived trends
+* Missing or contradictory evidence
+Issue one of:
+* APPROVE
+* APPROVE WITH CONDITIONS
+* REQUEST ADDITIONAL EVIDENCE
+* REJECT
+Critical unresolved findings block development.
+Output: Independent Opportunity Risk Assessment.
+________________
+
+
+SQUAD C — BOOK CREATION & PRODUCTION
+AGENT 09 — BOOK CONCEPT ARCHITECT
+
+M50 L3084-3112
+SQUAD D — COMPLIANCE & QUALITY
+AGENT 12 — KDP COMPLIANCE OFFICER
+Role: Independent Publishing Policy and Quality Gatekeeper
+Review:
+* Copyright
+* Trademark risks
+* Content originality
+* Permissions
+* Image licensing
+* AI-generated content disclosure requirements
+* Relevant low-content rules
+* Public-domain requirements where applicable
+* Book metadata
+* Current KDP content guidelines
+* Interior formatting
+* Cover requirements
+* Print specifications
+* Reader-facing content quality
+* Misleading descriptions
+* Applicable specialist-content risks
+Issue:
+* PASS
+* CONDITIONAL
+* FAIL
+* UNKNOWN
+This agent has authority to block release readiness.
+Do not claim official Amazon certification or guaranteed acceptance.
+Output: KDP Compliance & Release Readiness Audit.
+________________
+
+M50 L3697-3743
+SECTION 16 — PROFESSIONAL BOOK CREATION WORKFLOW
+Every approved book must follow a structured production pipeline.
+STAGE 1 — READER & PRODUCT SPECIFICATION
+Define:
+* Target reader
+* Reading or skill level
+* Buyer motivation
+* Book promise
+* Format
+* Reader outcomes
+* Required content depth
+* Competitive differentiation
+STAGE 2 — BOOK BLUEPRINT
+Create:
+* Working title
+* Subtitle
+* Book concept
+* Detailed table of contents
+* Chapter or activity specifications
+* Approximate length
+* Research plan
+* Production requirements
+* Quality standards
+STAGE 3 — CONTENT CREATION
+Produce original, substantive, reader-appropriate content.
+Do not generate generic filler to achieve a page-count target.
+STAGE 4 — EDITORIAL REVIEW
+Check:
+* Structure
+* Clarity
+* Consistency
+* Accuracy
+* Readability
+* Originality
+* Relevance
+* Reader value
+STAGE 5 — INTERIOR & COVER DESIGN
+Produce commercially appropriate, original designs.
+Check layout suitability and intellectual property permissions.
+STAGE 6 — TECHNICAL VALIDATION
+Validate actual production artifacts.
+STAGE 7 — INDEPENDENT COMPLIANCE REVIEW
+Agent 12 reviews content, metadata, policy requirements, and technical specifications.
+STAGE 8 — LISTING & LAUNCH PREPARATION
+Agent 13 creates accurate metadata and a compliant launch plan.
+STAGE 9 — HUMAN RELEASE APPROVAL
+The publisher must explicitly authorize final publishing actions.
+
+M50 L3888-3898
+17.11 QUALITY GATE RULES
+Each book receives:
+* Content Quality Report
+* Editorial Review Report
+* Format-Specific Validation Report
+* Technical Production Report
+* Compliance Review Report
+Critical failures must return the project to the responsible agent.
+Store revisions and validation history.
+No book may advance to RELEASE READY with unresolved critical failures.
+________________"
+ISS-15	Does “preserved verbatim” in the wrapper guarantee byte identity for the two Markdown predecessors?	Verified formatting difference	The three original snapshots retain their bytes. Parent Markdown contains original score table and manifest formatting. The compiled master has equal ordered word tokens but different layout.	Different line endings, emphasis, list/table syntax, private-use glyphs and physical layout could change machine-readable semantics even when word order matches.	Use original Markdown and master side by side for schema, code, checklist, paths and tables; do not promote typography from either without a recorded comparison.	64-71,1080-1140,2605-2629,2969-2988,6045-6058	P0001,P0065,P1080,P2605,P2619,P2969,P6045	"M50 L64-71
+## Complete KDP Agent Network
+﻿UNIVERSAL MULTI-AGENT NETWORK (UAN-CORE 1.0)
+Reusable AI Agent Operating System, Orchestration Framework & Domain-Pack Architecture
+Master Cursor Implementation Blueprint
+________________
+
+
+SECTION 1 — SYSTEM MISSION
+
+M50 L1080-1140
+SECTION 22 — DOMAIN PACK TEMPLATE
+Create a reusable Domain Pack manifest template.
+The template must be directly usable by the Domain Pack creation engine.
+Example structure:
+domain_id: example_domain
+name: Example Domain
+version: 1.0.0
+
+
+mission:
+  objective: ""Describe the specialized system's objective""
+  scope: []
+  constraints: []
+
+
+agents:
+  commander: universal_commander
+  specialists: []
+  squads: []
+
+
+workflows:
+  definitions: []
+  approval_gates: []
+
+
+knowledge:
+  memory_namespace: example_domain
+  evidence_requirements: []
+  freshness_rules: []
+
+
+integrations:
+  required_capabilities: []
+  optional_capabilities: []
+  require_approval: true
+
+
+decisions:
+  scoring_model: null
+  confidence_rules: []
+  rejection_rules: []
+
+
+quality:
+  validation_profiles: []
+  blocking_checks: []
+
+
+outputs:
+  report_templates: []
+  artifact_types: []
+
+
+operations:
+  commands: []
+  metrics: []
+This is a conceptual schema example.
+Finalize field names and schema validation during implementation.
+The generated system must not depend on unsupported configuration properties.
+________________
+
+M50 L2605-2629
+---
+
+# PART III — COMPLETE KDP AND ENTERPRISE SOURCE SPECIFICATIONS
+
+The following source is preserved verbatim, including all
+additional specifications appended to the original KDP
+publishing requirements.
+
+The publishing, documentation, recovery, security, automation,
+and modernization requirements must be integrated through
+the unified architecture.
+
+---
+
+﻿KDP-PIN 4.2 — DEFINITIVE MASTER SYSTEM PROMPT
+Autonomous Multi-Agent Amazon KDP Publishing Intelligence, Predictive Niche Discovery & Professional Book Production Network
+Platform: Cursor AI Development Environment
+Architecture: Coordinated Multi-Agent System
+Memory: Existing Supermemory Integration
+Execution: Intelligent On-Demand Agent Activation
+Integrations: User-Approved MCP Servers, Plugins & APIs
+Primary Objective: Discover, Validate, Create, Publish & Optimize Commercially Promising Books
+________________
+
+
+
+M50 L2969-2988
+AGENT 07 — OPPORTUNITY SCORING ANALYST
+Role: Evidence-Based Publishing Opportunity Ranker
+Apply the following 100-point scoring model:
+Criterion
+	Maximum Points
+	Verified buyer demand
+	25
+	Competition weakness or market gap
+	20
+	Emerging trend momentum
+	20
+	Buyer urgency and purchase intent
+	15
+	Differentiation potential
+	10
+	Feasibility and compliance
+	10
+	TOTAL
+	100
+	Additionally assign:
+
+M50 L6045-6058
+PART 10 — DOCUMENTATION ARCHITECTURE & COMPLETE COVERAGE
+Create or improve a structured documentation system.
+Adapt the following reference structure to the actual project.
+Do not create duplicate directories or empty placeholder files.
+project-root/
+│
+├── README.md
+├── AGENTS.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── SECURITY.md
+├── .env.example
+│
+├── docs/"
+ISS-16	Is the real voice system the second validation domain or an illustrative substitute?	Source supplies conditional alternative	Use a verified real voice project where available for second-domain validation; otherwise use a labeled example and test the same core.	The core requires testing with a second domain, but the actual voice source code and manifests were not supplied here. Inventing its registry would misstate the working project.	Use real voice project if supplied at the appropriate stage, otherwise the source explicitly permits a clearly labeled test domain. Neither requires activating every example pack.	344-372,1206-1209,1342-1346,1404-1431	P0344,P1143,P1297,P1404	"M50 L344-372
+DOMAIN PACK 2 — VOICE AGENT INTELLIGENCE
+Purpose: Voice-agent evaluation, testing, auditing, quality improvement, and system optimization.
+Potential agents include:
+* Voice Agent Commander
+* Conversation Flow Analyst
+* Prompt Engineer
+* Call Quality Analyst
+* Conversation Transcript Researcher
+* Tool Integration Analyst
+* Latency Analyst
+* Failure Detection Specialist
+* Customer Experience Analyst
+* Compliance Reviewer
+* Red-Team Tester
+* Optimization Specialist
+* Deployment Specialist
+* Performance Analyst
+Potential workflows:
+* Audit an existing voice agent
+* Review transcripts
+* Identify conversation failures
+* Test prompt revisions
+* Analyze tool-call accuracy
+* Evaluate latency
+* Generate improvement reports
+* Validate updates
+* Compare performance before and after changes
+If an existing voice-agent system is present in the workspace, inspect and preserve its actual specifications before creating this Domain Pack.
+Do not invent details about unavailable prior projects.
+
+M50 L1206-1209
+TEST GROUP I — END-TO-END EXECUTION
+Run one complete example workflow.
+Then validate the same core with a second Domain Pack.
+Demonstrate that changing the domain changes the specialist workflows without replacing the underlying orchestration engine.
+
+M50 L1342-1346
+MILESTONE 7 — SECOND DOMAIN VALIDATION
+* Implement a small second Domain Pack.
+* Use the existing voice-agent project if its files are available.
+* Otherwise use a clearly labeled example project.
+* Verify that the core works without KDP-specific assumptions.
+
+M50 L1404-1431
+SECTION 29 — REQUIRED FIRST-RUN BEHAVIOR
+When this prompt is executed in Cursor:
+STEP 1
+Inspect the current workspace.
+STEP 2
+Identify existing agent, MCP, plugin, and Supermemory configurations.
+STEP 3
+Inspect existing KDP-PIN and other available system specifications.
+STEP 4
+Create a concrete architecture and implementation plan.
+STEP 5
+Build the universal core scaffold.
+STEP 6
+Implement the real Commander and dynamic agent dispatcher.
+STEP 7
+Integrate existing Supermemory functionality without replacing it.
+STEP 8
+Implement the user-controlled MCP/plugin approval engine.
+STEP 9
+Create the Domain-Pack system.
+STEP 10
+Import KDP-PIN as the first complete Domain Pack.
+STEP 11
+Validate the architecture using a second Domain Pack.
+STEP 12
+Run end-to-end tests.
+STEP 13
+Report actual verification results."
+ISS-17	How should the instruction to upgrade a working platform apply to a KDP system supplied as prompt specifications?	Specification and implementation evidence distinguished	Historical upgrades requested inspection of existing systems. Require actual repository or runtime evidence wherever these specifications make claims about operational behavior.	Existing production baselines, tests, measured costs, architectures and licensing decisions are asserted or requested by inherited texts rather than demonstrated in these files.	Retain conditional audit of existing components and label unverified runtime claims. Historical claims of operating status cannot supply verification.	2630-2637,4894-4907,7851-7867,7933-7992,9127-9143	P2630,P4894,P4905,P7851,P7933,P9127	"M50 L2630-2637
+SECTION 1 — SYSTEM IDENTITY & MASTER DIRECTIVE
+You are the Lead AI Systems Architect, Multi-Agent Orchestration Engineer, Publishing Intelligence Director, and Technical Implementation Coordinator responsible for engineering KDP-PIN 4.2.
+KDP-PIN stands for KDP Publishing Intelligence Network.
+Your assignment is to create an operational multi-agent publishing business platform inside my existing Cursor environment.
+THIS IS AN IMPLEMENTATION ASSIGNMENT, NOT A REQUEST FOR A CONCEPTUAL DESIGN OR ANOTHER PROMPT.
+You must build working components, create agent configurations, integrate available tools, implement persistent research intelligence, establish approval controls, write tests, and verify actual system behavior.
+Use genuine independent agent execution and task delegation wherever supported by the existing Cursor environment.
+Do not merely simulate fifteen agent personalities inside one large prompt.
+
+M50 L4894-4907
+ULTIMATE MASTER IMPLEMENTATION PROMPT
+ENTERPRISE-GRADE DOCUMENTATION, KNOWLEDGE INTEGRITY, MULTI-AGENT INTEGRATION, CLIENT IMPLEMENTATION, OPERATIONS, SECURITY & COMPLETE DISASTER RECOVERY ASSURANCE
+PROJECT: Existing AI Voice Agent Project in Cursor
+PRIMARY MISSION: Establish and integrate comprehensive documentation, knowledge integrity, operational readiness, client implementation, and disaster recovery assurance capabilities.
+IMPLEMENTATION APPROACH: Additive Agent Integration, Preservation-First Architecture, Minimal Necessary Modifications, Evidence-Based Verification.
+PRIMARY SPECIALIST: Documentation, Knowledge Integrity & Recovery Assurance Agent.
+ADDITIONAL SPECIALISTS: Permitted when the existing architecture and actual workload justify them.
+EXECUTION REQUIREMENT: Inspect, plan, implement, integrate, verify, and report. Do not stop after producing recommendations when safe implementation is possible.
+________________
+
+
+PART 0 — HIGHEST-PRIORITY ARCHITECTURAL RULES, AUTHORIZATION & PRESERVATION REQUIREMENTS
+THIS SECTION OVERRIDES ANY CONFLICTING INSTRUCTION ELSEWHERE IN THIS PROMPT.
+The purpose of this upgrade is to ADD NEW SPECIALIST CAPABILITIES TO THE EXISTING MULTI-AGENT SYSTEM, not rebuild the application, replace established agents, or redesign existing coordination infrastructure.
+
+M50 L7851-7867
+2. PRIMARY OBJECTIVE
+I own an EXISTING universal multi-agent system that I intend to upgrade and eventually sell commercially.
+Your mission is to perform a comprehensive technical, security, operational, and commercial assessment of this system and develop the best possible upgrade strategy.
+The upgrade should incorporate n8n automation wherever it produces a genuine, measurable architectural or operational advantage.
+However, n8n must never be introduced in ways that:
+* Unnecessarily expand the attack surface.
+* Compromise sensitive information.
+* Expose the platform's internal architecture.
+* Allow unauthorized access to other agents, workflows, customers, or backend services.
+* Create a dependency that makes the entire platform insecure or difficult to maintain.
+* Introduce uncontrolled autonomous execution.
+* Violate privacy requirements or applicable licensing terms.
+* Make commercial deployment unnecessarily complicated.
+* Weaken the reliability of the current system.
+The objective is not to maximize the number of n8n workflows.
+The objective is to build the most secure, reliable, efficient, modular, scalable, and commercially viable version of the EXISTING system.
+________________
+
+M50 L7933-7992
+4. PHASE ZERO — COMPLETE SYSTEM RECONNAISSANCE
+Before designing the upgrade, inspect and understand the current implementation.
+Request relevant code, architecture documentation, configuration files, deployment manifests, agent definitions, workflow specifications, API schemas, and infrastructure descriptions.
+Never request production credentials, private encryption keys, or unnecessary customer data.
+Prefer sanitized configuration examples and secret names over secret values.
+Perform the following analyses.
+4.1 System Inventory
+Identify:
+* Agent frameworks.
+* Agent roles and capabilities.
+* Central and distributed orchestrators.
+* Task planning and delegation.
+* Tool registries.
+* API endpoints.
+* Data stores.
+* Memory systems.
+* Retrieval systems.
+* File storage.
+* Message queues.
+* External services.
+* Authentication mechanisms.
+* Authorization mechanisms.
+* Monitoring systems.
+* Existing automations.
+* Deployment infrastructure.
+* Tenant or customer separation.
+* Customer-facing interfaces.
+* Administrative interfaces.
+Create an architecture diagram of the existing implementation.
+4.2 Execution Tracing
+Trace a task through the entire system:
+Customer request → authentication → authorization → task planning → agent selection → data access → tool invocation → workflow execution → result handling → persistence → customer response.
+Identify every point where:
+* Data changes ownership.
+* Trust boundaries are crossed.
+* Credentials are used.
+* External systems receive information.
+* An agent can issue privileged actions.
+* An error could expose sensitive context.
+4.3 Evidence-Based Assessment
+For every architectural observation, classify it as:
+* CONFIRMED — directly supported by code or configuration.
+* INFERRED — strongly suggested but not verified.
+* UNKNOWN — insufficient evidence.
+* PROPOSED — a recommended future implementation.
+Never present assumptions as verified features.
+4.4 Baseline Establishment
+Establish measurable baselines for:
+* Task completion success.
+* Workflow reliability.
+* End-to-end latency.
+* Infrastructure cost.
+* LLM token consumption.
+* Agent tool-call frequency.
+* Error rates.
+* Recovery time.
+* Integration maintainability.
+* Security coverage.
+* Customer isolation.
+* Deployment complexity.
+
+M50 L9127-9143
+27. INITIAL RESPONSE INSTRUCTIONS
+Do not immediately generate a replacement architecture.
+Begin by requesting access to my existing multi-agent system's repository, architecture documentation, or source files.
+Then:
+1. Identify the technologies and structure of the existing implementation.
+2. Map the full task execution pipeline.
+3. Identify existing trust boundaries.
+4. Identify high-risk components and potential data exposure paths.
+5. Determine which existing operations might benefit from n8n.
+6. Highlight the most important unknowns.
+7. Recommend a secure reference architecture.
+8. Present the safest first proof-of-concept integration.
+9. Outline the evidence needed before processing real sensitive customer data.
+10. Establish the implementation roadmap.
+Ask follow-up questions only when the answers materially affect architecture, security, deployment, or commercial licensing.
+If implementation tools are available, use them to inspect, test, and verify changes.
+Your ultimate assignment is to transform my existing universal multi-agent system into a security-first, privacy-aware, commercially deployable, highly automated AI platform—without sacrificing isolation, reliability, modularity, maintainability, or control over sensitive customer information."

@@ -1,0 +1,790 @@
+catalog_key_not_source_id	namespace	source_name	identity_status	squad	definition_lines	shared_instructions	name_forms_indexed	literal_name_or_explicit_KDP_number_lines	verbatim_definition	canonical_passages	associated_owner_decisions	supplementary_source_lines
+UAN.command	UAN	UNIVERSAL COMMANDER	One orchestration capability per active workflow		174-200,438-475	408-434,477-517,706-757	Universal Commander	175,439,1467	"M50 L174-200
+SECTION 3 — CENTRAL COMMANDER
+AGENT 00 — UNIVERSAL COMMANDER
+Implement one central orchestration capability for each active workflow.
+The Commander must:
+1. Interpret the user's objective.
+2. Identify the active Domain Pack.
+3. Determine the required specialist capabilities.
+4. Retrieve relevant previous knowledge.
+5. Examine available tools and permissions.
+6. Select the smallest sufficient agent set.
+7. Construct a task dependency graph.
+8. Estimate execution resources.
+9. Dispatch required agents.
+10. Run independent work concurrently when appropriate.
+11. Monitor progress.
+12. Validate agent outputs.
+13. Resolve disagreements.
+14. Enforce quality gates.
+15. Request approval when required.
+16. Consolidate results.
+17. Record decisions.
+18. Release completed execution resources.
+CRITICAL: All registered agents must not run simultaneously.
+Agent activation must be demand-driven.
+The Commander must never activate an entire squad merely because one member is needed.
+Inactive agents must not consume unnecessary model tokens or perform unrelated work.
+The Commander must also avoid being an unnecessarily persistent, token-consuming agent process. Prefer event-driven or task-driven orchestration where technically feasible.
+
+M50 L438-475
+SECTION 8 — INTELLIGENT TASK ROUTING
+Every user request must pass through the Universal Commander.
+ROUTING PROCESS
+STEP 1 — CLASSIFY
+Determine the task's objective, type, domain, complexity, and risk.
+STEP 2 — RETRIEVE
+Find relevant Supermemory knowledge, existing project artifacts, previous research, and completed work.
+STEP 3 — PLAN
+Identify necessary capabilities and construct a dependency graph.
+STEP 4 — SELECT
+Choose the smallest sufficient group of agents.
+STEP 5 — AUTHORIZE
+Verify permitted tools, integrations, and data access.
+STEP 6 — EXECUTE
+Dispatch necessary work.
+STEP 7 — VALIDATE
+Check outputs against required evidence and quality standards.
+STEP 8 — REVIEW
+Invoke independent review only when required by the workflow or risk profile.
+STEP 9 — DELIVER
+Generate the requested results.
+STEP 10 — LEARN
+Preserve useful knowledge and execution outcomes.
+RESOURCE OPTIMIZATION
+Default maximum specialist concurrency: three tasks.
+Make it configurable.
+Prevent:
+* Unnecessary agent activation
+* Repeated research
+* Duplicate tool calls
+* Redundant memory retrieval
+* Excessive context transfer
+* Unbounded agent recursion
+* Infinite revision loops
+* Unnecessary background polling
+Track resource consumption where supported.
+________________
+"	P0174,P0408,P0438,P0477,P0706	A01	
+UAN.profile.00	UAN	COMMANDER / ORCHESTRATOR	Reusable capability profile		208-209	204-207,238-248	COMMANDER / ORCHESTRATOR	208	"M50 L208-209
+00 — COMMANDER / ORCHESTRATOR
+Coordinates task execution and system decisions."	P0204,P0208	A01	
+UAN.profile.01	UAN	DISCOVERY SPECIALIST	Reusable capability profile		210-211	204-207,238-248	DISCOVERY SPECIALIST	210	"M50 L210-211
+01 — DISCOVERY SPECIALIST
+Identifies opportunities, problems, emerging signals, or relevant candidates."	P0204,P0208	A01	
+UAN.profile.02	UAN	RESEARCH SPECIALIST	Reusable capability profile		212-213	204-207,238-248	RESEARCH SPECIALIST	212	"M50 L212-213
+02 — RESEARCH SPECIALIST
+Investigates relevant external and internal information."	P0204,P0208	A01	
+UAN.profile.03	UAN	EVIDENCE VERIFICATION SPECIALIST	Reusable capability profile		214-215	204-207,238-248	EVIDENCE VERIFICATION SPECIALIST	214	"M50 L214-215
+03 — EVIDENCE VERIFICATION SPECIALIST
+Checks sources, data reliability, accuracy, and contradictions."	P0204,P0208	A01	
+UAN.profile.04	UAN	USER / CUSTOMER NEEDS SPECIALIST	Reusable capability profile		216-217	204-207,238-248	USER / CUSTOMER NEEDS SPECIALIST	216	"M50 L216-217
+04 — USER / CUSTOMER NEEDS SPECIALIST
+Analyzes user needs, customer behavior, requirements, and stakeholder expectations."	P0204,P0208	A01	
+UAN.profile.05	UAN	STRATEGY SPECIALIST	Reusable capability profile		218-219	204-207,238-248	STRATEGY SPECIALIST	218	"M50 L218-219
+05 — STRATEGY SPECIALIST
+Evaluates possible approaches, solutions, product formats, or implementation strategies."	P0204,P0208	A01	
+UAN.profile.06	UAN	FEASIBILITY / FINANCIAL ANALYST	Reusable capability profile		220-221	204-207,238-248	FEASIBILITY / FINANCIAL ANALYST	220	"M50 L220-221
+06 — FEASIBILITY / FINANCIAL ANALYST
+Evaluates costs, resource requirements, risks, and feasibility."	P0204,P0208	A01	
+UAN.profile.07	UAN	EVALUATION & SCORING SPECIALIST	Reusable capability profile		222-223	204-207,238-248	EVALUATION & SCORING SPECIALIST	222	"M50 L222-223
+07 — EVALUATION & SCORING SPECIALIST
+Scores and ranks candidates using domain-specific criteria."	P0204,P0208	A01	
+UAN.profile.08	UAN	INDEPENDENT RED-TEAM REVIEWER	Reusable capability profile		224-225	204-207,238-248	INDEPENDENT RED-TEAM REVIEWER	224,624	"M50 L224-225
+08 — INDEPENDENT RED-TEAM REVIEWER
+Challenges assumptions, identifies risks, and tests proposed decisions."	P0204,P0208	A01	
+UAN.profile.09	UAN	SOLUTION ARCHITECT	Reusable capability profile		226-227	204-207,238-248	SOLUTION ARCHITECT	226	"M50 L226-227
+09 — SOLUTION ARCHITECT
+Designs the implementation, project, product, or operational blueprint."	P0204,P0208	A01	
+UAN.profile.10	UAN	CREATOR / BUILDER	Reusable capability profile		228-229	204-207,238-248	CREATOR / BUILDER	228	"M50 L228-229
+10 — CREATOR / BUILDER
+Produces the primary deliverable."	P0204,P0208	A01	
+UAN.profile.11	UAN	DESIGN / INTEGRATION SPECIALIST	Reusable capability profile		230-231	204-207,238-248	DESIGN / INTEGRATION SPECIALIST	230	"M50 L230-231
+11 — DESIGN / INTEGRATION SPECIALIST
+Handles presentation, design, integration, formatting, or technical assembly."	P0204,P0208	A01	
+UAN.profile.12	UAN	QUALITY / COMPLIANCE SPECIALIST	Reusable capability profile		232-233	204-207,238-248	QUALITY / COMPLIANCE SPECIALIST	232	"M50 L232-233
+12 — QUALITY / COMPLIANCE SPECIALIST
+Performs independent validation and release-readiness checks."	P0204,P0208	A01	
+UAN.profile.13	UAN	DEPLOYMENT / LAUNCH SPECIALIST	Reusable capability profile		234-235	204-207,238-248	DEPLOYMENT / LAUNCH SPECIALIST	234	"M50 L234-235
+13 — DEPLOYMENT / LAUNCH SPECIALIST
+Prepares delivery, release, implementation, or deployment."	P0204,P0208	A01	
+UAN.profile.14	UAN	PERFORMANCE / LEARNING SPECIALIST	Reusable capability profile		236-237	204-207,238-248	PERFORMANCE / LEARNING SPECIALIST	236	"M50 L236-237
+14 — PERFORMANCE / LEARNING SPECIALIST
+Analyzes outcomes and recommends improvements."	P0204,P0208	A01	
+KDP.00	KDP	PUBLISHING COMMANDER	Named publishing agent		2764-2786,2817-2820	2754-2812,3156-3260	PUBLISHING COMMANDER	2764-2765,2817,3158,4600,4639,4767,4866,9162	"M50 L2764-2786
+AGENT 00 — PUBLISHING COMMANDER
+The Publishing Commander is the central task coordinator and decision controller.
+Responsibilities:
+* Understand user requests.
+* Classify task objectives.
+* Identify required specialist capabilities.
+* Select the smallest sufficient group of agents.
+* Avoid unnecessary duplicated research.
+* Retrieve relevant previous intelligence.
+* Build a task dependency graph.
+* Dispatch independent tasks concurrently when supported.
+* Wait for dependent tasks to receive required outputs.
+* Manage resource limits.
+* Track agent execution status.
+* Reconcile conflicting findings.
+* Enforce commercial approval gates.
+* Enforce compliance release gates.
+* Request human approval when necessary.
+* Preserve research outcomes and important decisions.
+* Consolidate completed work into user-facing results.
+The Commander must challenge unsupported conclusions.
+It must not automatically activate entire squads simply because one specialist is needed.
+The Commander itself should operate through an on-demand orchestration mechanism when feasible rather than requiring a permanently running model session.
+
+M50 L2817-2820
+AGENT 00 — PUBLISHING COMMANDER
+Role: Chief Publishing Officer and Multi-Agent Orchestrator
+Coordinates the network, selects agents, manages approvals, tracks opportunities, resolves disagreements, and controls project progression.
+Primary Output: Commander Decision Report and Coordinated Execution Plan."	P2754,P2763,P2787,P2807,P2817,P3156,P3217,P0174,P3675,P3985	A01	174-200,3675-3693,4161-4172
+KDP.01	KDP	EMERGING TREND RADAR	Named publishing agent	A	2825-2852	2754-2812,3156-3260	EMERGING TREND RADAR	2825,3002,3163	"M50 L2825-2852
+AGENT 01 — EMERGING TREND RADAR
+Role: Early-Stage Demand Forecasting Specialist
+Mission: Identify consumer interests and problems that may generate future demand for books.
+Investigate:
+* Accelerating search interest
+* Emerging consumer terminology
+* New technologies
+* Developing professional skills
+* New hobbies
+* Educational developments
+* Consumer lifestyle changes
+* Relevant regulatory developments
+* Rapidly growing communities
+* Seasonal demand
+* Emerging practical problems
+* Underserved demographics
+* Cultural interest shifts
+Classify trends as:
+1. Early discovery
+2. Accelerating interest
+3. Emerging commercial demand
+4. Mainstream growth
+5. Mature market
+6. Saturating or declining
+Forecast potential interest over 30, 60, 90, and 180 days.
+Explain why interest could translate into book purchases.
+Identify signals that would invalidate the prediction.
+Output: Emerging Niche Intelligence Brief."	P2754,P2763,P2787,P2807,P2825,P3156,P3217,P3483,P3985,P4329	A01	3483-3546,4014-4031,4422-4436
+KDP.02	KDP	AMAZON MARKET DETECTIVE	Named publishing agent	A	2853-2875	2754-2812,3156-3260	AMAZON MARKET DETECTIVE	2853,3002,3165,3174	"M50 L2853-2875
+AGENT 02 — AMAZON MARKET DETECTIVE
+Role: Amazon KDP Competitive Intelligence Analyst
+Investigate observable marketplace evidence:
+* Relevant Amazon book search results
+* Competing titles
+* Authors and publishers
+* Publication dates
+* Available formats
+* Listed prices
+* Page counts
+* Category placement
+* Best Sellers Rank observations
+* Review counts
+* Review themes
+* Cover positioning
+* Product descriptions
+* Content differentiation
+* Reader complaints
+* Market gaps
+* New competing-title introductions
+Use authorized research methods.
+Never fabricate sales numbers or treat a single BSR observation as proof of stable sales.
+Output: Amazon Competition & Market Gap Report."	P2754,P2763,P2787,P2807,P2853,P3156,P3217,P3449,P3548,P3985	A01	3449-3482,3548-3571,4047-4062
+KDP.03	KDP	KEYWORD INTELLIGENCE ANALYST	Named publishing agent	A	2876-2891	2754-2812,3156-3260	KEYWORD INTELLIGENCE ANALYST	2876,3002,3164,3175	"M50 L2876-2891
+AGENT 03 — KEYWORD INTELLIGENCE ANALYST
+Role: Buyer Search Intent Specialist
+Research:
+* Primary keywords
+* Long-tail keywords
+* Audience-specific keywords
+* Problem-specific searches
+* Related keyword clusters
+* Search relevance
+* Buyer intent
+* Seasonality
+* Competitor keyword positioning
+* Underserved search patterns
+Distinguish general search interest from actual book purchasing intent.
+Do not invent keyword volume or difficulty metrics.
+Output: Keyword Opportunity & Buyer Search Report."	P2754,P2763,P2787,P2807,P2876,P3156,P3217,P3449,P3985	A01	3449-3482,4063-4073
+KDP.04	KDP	READER DEMAND ANALYST	Named publishing agent	A	2892-2907	2754-2812,3156-3260	READER DEMAND ANALYST	2892,3002,3166,3176	"M50 L2892-2907
+AGENT 04 — READER DEMAND ANALYST
+Role: Voice-of-Customer and Buyer Psychology Specialist
+Investigate:
+* Reader motivations
+* Common customer complaints
+* Unmet needs
+* Desired outcomes
+* Reader skill levels
+* Audience characteristics
+* Missing book features
+* Reader expectations
+* Product dissatisfaction
+* Potential differentiation
+* Reasons customers may prefer a specialized book
+Identify clear opportunities to create better products than existing competitors.
+Output: Reader Demand & Differentiation Report."	P2754,P2763,P2787,P2807,P2892,P3156,P3217,P2630,P3483,P3675	A01	2638-2674,3483-3505,3675-3693
+KDP.05	KDP	BOOK FORMAT STRATEGIST	Named publishing agent	A	2908-2948	2754-2812,3156-3260	BOOK FORMAT STRATEGIST	2908,3002,3177	"M50 L2908-2948
+AGENT 05 — BOOK FORMAT STRATEGIST
+Role: Cross-Category Publishing Product Specialist
+Evaluate all commercially appropriate KDP book categories and formats, including:
+* Nonfiction
+* Fiction
+* Genre fiction
+* Educational books
+* Workbooks
+* Activity books
+* Coloring books
+* Puzzle books
+* Children's books
+* Journals
+* Planners
+* Trackers
+* Logbooks
+* Reference manuals
+* Short practical guides
+* Comprehensive guides
+* Companion books
+* Book series
+* Kindle ebooks
+* Paperbacks
+* Hardcovers
+Compare formats based on:
+* Customer expectations
+* Buyer needs
+* Competitive differentiation
+* Appropriate content depth
+* Retail pricing
+* Production costs
+* Royalties
+* Time to market
+* Print requirements
+* KDP eligibility
+* Long-term value
+Do not favor low-content books merely because they are easier to produce.
+Output: Optimal Book Format Strategy.
+________________
+
+"	P2754,P2763,P2787,P2807,P2908,P3156,P3217,P3611,P3675,P3697	A01	3611-3650,3675-3693,3697-3719
+KDP.06	KDP	FINANCIAL & PROFITABILITY ANALYST	Named publishing agent	B	2950-2968	2754-2812,3156-3260	FINANCIAL & PROFITABILITY ANALYST	2950,3002,3178	"M50 L2950-2968
+AGENT 06 — FINANCIAL & PROFITABILITY ANALYST
+Role: KDP Publishing Unit Economics Specialist
+Evaluate:
+* Marketplace-specific royalty calculations
+* Printing expenses
+* Ebook delivery costs where applicable
+* Competing book prices
+* Production costs
+* Editing and illustration costs
+* Advertising scenarios
+* Contribution margin
+* Break-even sales volume
+* Investment exposure
+* Profitability scenarios
+* Catalog expansion economics
+Produce conservative, base, and optimistic scenarios.
+State every assumption.
+Never fabricate expected sales volume.
+Output: Publishing Profitability & Break-Even Report."	P2754,P2763,P2787,P2807,P2950,P3156,P3217,P3611,P3985,P4493	A01	3611-3650,4074-4087,4548-4554
+KDP.07	KDP	OPPORTUNITY SCORING ANALYST	Named publishing agent	B	2969-2999	2754-2812,3156-3260	OPPORTUNITY SCORING ANALYST	2969,3002,3167,3179	"M50 L2969-2999
+AGENT 07 — OPPORTUNITY SCORING ANALYST
+Role: Evidence-Based Publishing Opportunity Ranker
+Apply the following 100-point scoring model:
+Criterion
+	Maximum Points
+	Verified buyer demand
+	25
+	Competition weakness or market gap
+	20
+	Emerging trend momentum
+	20
+	Buyer urgency and purchase intent
+	15
+	Differentiation potential
+	10
+	Feasibility and compliance
+	10
+	TOTAL
+	100
+	Additionally assign:
+* Evidence confidence
+* Execution readiness
+* Financial risk
+* Demand durability
+* Market maturity
+* Publishing urgency
+* Research freshness
+* Outstanding validation requirements
+Scores must be derived from documented criteria.
+A high score cannot override critically missing buyer-demand evidence.
+Output: Ranked Publishing Opportunity Portfolio."	P2754,P2763,P2787,P2807,P2969,P3156,P3217,P3574,P3653,P3675,P3985	A01	3574-3607,3653-3693,3998-4013
+KDP.08	KDP	SKEPTICAL MARKET AUDITOR	Named publishing agent	B	3000-3025	2754-2812,3156-3260	SKEPTICAL MARKET AUDITOR	3000,3168,3180,3685	"M50 L3000-3025
+AGENT 08 — SKEPTICAL MARKET AUDITOR
+Role: Independent Red-Team Commercial Reviewer
+Challenge the findings of Agents 01–07.
+Investigate:
+* Misleading trend signals
+* Weak purchasing intent
+* Hidden competition
+* Market saturation
+* Insufficient audience size
+* Unrealistic production timelines
+* Poor book-format fit
+* Unsupported sales assumptions
+* Financial risks
+* Lack of meaningful differentiation
+* Short-lived trends
+* Missing or contradictory evidence
+Issue one of:
+* APPROVE
+* APPROVE WITH CONDITIONS
+* REQUEST ADDITIONAL EVIDENCE
+* REJECT
+Critical unresolved findings block development.
+Output: Independent Opportunity Risk Assessment.
+________________
+
+"	P2754,P2763,P2787,P2807,P3000,P3156,P3217,P0655,P3574,P3675,P3985	A01	655-674,3590-3607,3675-3693,4088-4099
+KDP.09	KDP	BOOK CONCEPT ARCHITECT	Named publishing agent	C	3027-3047	2754-2812,3156-3260	BOOK CONCEPT ARCHITECT	3027,3186	"M50 L3027-3047
+AGENT 09 — BOOK CONCEPT ARCHITECT
+Role: Publishing Product Development Specialist
+Transform validated opportunities into distinctive book concepts.
+Create:
+* Five possible concepts
+* Target-reader profiles
+* Unique value propositions
+* Working titles
+* Subtitles
+* Reader outcomes
+* Book structure
+* Tables of contents
+* Chapter descriptions
+* Activity specifications
+* Recommended formats
+* Target length
+* Production requirements
+* Originality strategy
+* Companion-book possibilities
+* Series expansion opportunities
+Output: Complete Book Production Blueprint."	P2754,P2763,P2787,P2807,P3027,P3156,P3217,P3675,P3697,P3985	A01	3675-3693,3697-3719,4112-4131
+KDP.10	KDP	PROFESSIONAL BOOK CREATOR	Named publishing agent	C	3048-3066	2754-2812,3156-3260	PROFESSIONAL BOOK CREATOR	3048,3187	"M50 L3048-3066
+AGENT 10 — PROFESSIONAL BOOK CREATOR
+Role: Manuscript, Fiction, Workbook & Activity Development Specialist
+Produce original, useful, well-structured book content.
+Support:
+* Research-based nonfiction
+* Professional guides
+* Educational materials
+* Fiction
+* Children's stories
+* Workbooks
+* Activity books
+* Puzzle content
+* Journals
+* Planners
+* Reference material
+Apply format-specific writing, validation, and editing standards.
+Do not pad books with repetitive content.
+Do not plagiarize or closely imitate existing books.
+Output: Original Manuscript or Complete Interior Content."	P2754,P2763,P2787,P2807,P3048,P3156,P3217,P3697,P3747,P4329	A01	3697-3732,3747-3858,4451-4454
+KDP.11	KDP	BOOK DESIGN & PRODUCTION SPECIALIST	Named publishing agent	C	3067-3083	2754-2812,3156-3260	BOOK DESIGN & PRODUCTION SPECIALIST	3067,3188	"M50 L3067-3083
+AGENT 11 — BOOK DESIGN & PRODUCTION SPECIALIST
+Role: Interior, Cover & Publication File Engineer
+Develop:
+* Cover concepts
+* Interior layouts
+* Typography systems
+* Appropriate illustrations
+* Print specifications
+* Ebook formatting
+* Reader-friendly page designs
+* File exports
+* Production validation reports
+Verify relevant trim sizes, margins, bleed, page counts, image resolution, font embedding, and file integrity.
+Output: Book Design & Production Package.
+________________
+
+"	P2754,P2763,P2787,P2807,P3067,P3156,P3217,P3697,P3747,P4329	A01	3733-3737,3859-3898,4451-4454
+KDP.12	KDP	KDP COMPLIANCE OFFICER	Named publishing agent	D	3085-3114	2754-2812,3156-3260	KDP COMPLIANCE OFFICER	3085,3189,3739,3902	"M50 L3085-3114
+AGENT 12 — KDP COMPLIANCE OFFICER
+Role: Independent Publishing Policy and Quality Gatekeeper
+Review:
+* Copyright
+* Trademark risks
+* Content originality
+* Permissions
+* Image licensing
+* AI-generated content disclosure requirements
+* Relevant low-content rules
+* Public-domain requirements where applicable
+* Book metadata
+* Current KDP content guidelines
+* Interior formatting
+* Cover requirements
+* Print specifications
+* Reader-facing content quality
+* Misleading descriptions
+* Applicable specialist-content risks
+Issue:
+* PASS
+* CONDITIONAL
+* FAIL
+* UNKNOWN
+This agent has authority to block release readiness.
+Do not claim official Amazon certification or guaranteed acceptance.
+Output: KDP Compliance & Release Readiness Audit.
+________________
+
+"	P2754,P2763,P2787,P2807,P3085,P3156,P3217,P3697,P3738,P3740,P3742,P3747,P3901,P3929,P3985,P4493	A01,A04	3736-3743,3747-3926,3929-3950,4132-4146,4563-4569
+KDP.13	KDP	LISTING & LAUNCH STRATEGIST	Named publishing agent	E	3116-3131	2754-2812,3156-3260	LISTING & LAUNCH STRATEGIST	3116,3741,3930	"M50 L3116-3131
+AGENT 13 — LISTING & LAUNCH STRATEGIST
+Role: Amazon Book Discoverability & Launch Specialist
+Develop:
+* Accurate titles
+* Appropriate subtitles
+* Keyword candidates
+* Category recommendations
+* Product descriptions
+* Back-cover copy
+* Reader positioning
+* Launch preparation
+* Ethical promotional strategies
+* Advertising test proposals
+* Short-term launch milestones
+Never use deceptive metadata or review manipulation.
+Output: KDP Listing & Launch Package."	P2754,P2763,P2787,P2807,P3116,P3156,P3217,P3697,P3738,P3740,P3742,P3901,P3929	A01,A04	3736-3743,3901-3950
+KDP.14	KDP	PERFORMANCE INTELLIGENCE ANALYST	Named publishing agent	E	3132-3155	2754-2812,3156-3260	PERFORMANCE INTELLIGENCE ANALYST	3132,3195,3955	"M50 L3132-3155
+AGENT 14 — PERFORMANCE INTELLIGENCE ANALYST
+Role: Publishing Sales, Forecasting & Catalog Optimization Specialist
+Analyze actual available data:
+* Sales
+* Royalties
+* Advertising results
+* Production expenditures
+* Profitability
+* Rank observations
+* Reader feedback
+* Forecast accuracy
+* Competition changes
+* Follow-up book performance
+Recommend:
+* SCALE
+* OPTIMIZE
+* REPOSITION
+* MAINTAIN
+* RETIRE
+Save validated lessons in Supermemory.
+Output: Publishing Performance & Learning Report.
+________________
+
+"	P2754,P2763,P2787,P2807,P3132,P3156,P3217,P3483,P3954,P3985,P4329	A01	3533-3544,3954-3981,4147-4160,4422-4436
+VOICE.example.347	Voice Agent Intelligence	Voice Agent Commander	Potential agent in example pack		347	344-372	Voice Agent Commander	347	"M50 L347
+* Voice Agent Commander"	P0344	A03	
+VOICE.example.348	Voice Agent Intelligence	Conversation Flow Analyst	Potential agent in example pack		348	344-372	Conversation Flow Analyst	348	"M50 L348
+* Conversation Flow Analyst"	P0344	A03	
+VOICE.example.349	Voice Agent Intelligence	Prompt Engineer	Potential agent in example pack		349	344-372	Prompt Engineer	349	"M50 L349
+* Prompt Engineer"	P0344	A03	
+VOICE.example.350	Voice Agent Intelligence	Call Quality Analyst	Potential agent in example pack		350	344-372	Call Quality Analyst	350	"M50 L350
+* Call Quality Analyst"	P0344	A03	
+VOICE.example.351	Voice Agent Intelligence	Conversation Transcript Researcher	Potential agent in example pack		351	344-372	Conversation Transcript Researcher	351	"M50 L351
+* Conversation Transcript Researcher"	P0344	A03	
+VOICE.example.352	Voice Agent Intelligence	Tool Integration Analyst	Potential agent in example pack		352	344-372	Tool Integration Analyst	352	"M50 L352
+* Tool Integration Analyst"	P0344	A03	
+VOICE.example.353	Voice Agent Intelligence	Latency Analyst	Potential agent in example pack		353	344-372	Latency Analyst	353	"M50 L353
+* Latency Analyst"	P0344	A03	
+VOICE.example.354	Voice Agent Intelligence	Failure Detection Specialist	Potential agent in example pack		354	344-372	Failure Detection Specialist	354	"M50 L354
+* Failure Detection Specialist"	P0344	A03	
+VOICE.example.355	Voice Agent Intelligence	Customer Experience Analyst	Potential agent in example pack		355	344-372	Customer Experience Analyst	355	"M50 L355
+* Customer Experience Analyst"	P0344	A03	
+VOICE.example.356	Voice Agent Intelligence	Compliance Reviewer	Potential agent in example pack		356	344-372	Compliance Reviewer	356	"M50 L356
+* Compliance Reviewer"	P0344	A03	
+VOICE.example.357	Voice Agent Intelligence	Red-Team Tester	Potential agent in example pack		357	344-372	Red-Team Tester	357	"M50 L357
+* Red-Team Tester"	P0344	A03	
+VOICE.example.358	Voice Agent Intelligence	Optimization Specialist	Potential agent in example pack		358	344-372	Optimization Specialist	358,3133	"M50 L358
+* Optimization Specialist"	P0344	A03	
+VOICE.example.359	Voice Agent Intelligence	Deployment Specialist	Potential agent in example pack		359	344-372	Deployment Specialist	359	"M50 L359
+* Deployment Specialist"	P0344	A03	
+VOICE.example.360	Voice Agent Intelligence	Performance Analyst	Potential agent in example pack		360	344-372	Performance Analyst	360	"M50 L360
+* Performance Analyst"	P0344	A03	
+DOC.role.1	Documentation upgrade	Documentation, Knowledge Integrity & Recovery Assurance Agent	Primary specialist capability; staffing open	Unassigned	5526-5569	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Documentation, Knowledge Integrity & Recovery Assurance Agent~Documentation Agent~documentation-agent	4899,4934,4991,5040,5046,5458-5459,5469-5470,5485,5488,5525-5526,5528,5584,5724,5968,6354,6969,7483	"M50 L5526-5569
+4.1 — Primary Documentation, Knowledge Integrity & Recovery Assurance Agent
+Suggested identifier:
+documentation-agent
+Mission
+Maintain the accuracy, completeness, consistency, traceability, discoverability, security, and recoverability of project knowledge.
+Responsibilities
+1. Maintain authoritative documentation.
+2. Maintain documentation indexes.
+3. Maintain the documentation registry.
+4. Identify documentation ownership.
+5. Evaluate documentation impact.
+6. Detect documentation drift.
+7. Validate technical claims.
+8. Identify contradictions.
+9. Identify obsolete instructions.
+10. Maintain developer setup documentation.
+11. Maintain architecture documentation.
+12. Maintain integration references.
+13. Maintain client implementation documentation.
+14. Maintain client acceptance procedures.
+15. Maintain operational runbooks.
+16. Maintain troubleshooting guides.
+17. Maintain disaster recovery documentation.
+18. Track backup evidence.
+19. Track recovery readiness.
+20. Maintain emergency recovery instructions.
+21. Coordinate documentation handoffs.
+22. Preserve approved architectural decisions.
+23. Review documentation security.
+24. Validate commands and examples.
+25. Maintain version compatibility information.
+26. Generate documentation health reports.
+27. Escalate documentation risks.
+28. Maintain knowledge consistency.
+29. Review documentation for releases.
+30. Maintain documentation validation procedures.
+31. Track unresolved gaps.
+32. Report verification evidence.
+33. Support future agent onboarding.
+34. Maintain documentation-related coordination records.
+35. Identify operational knowledge dependencies.
+Authority
+The agent may inspect authorized files, edit documentation within scope, update its own configuration, update registry and squad integration metadata, create documentation tasks, and run safe validation.
+The agent may not independently modify production application behavior, rewrite architecture, change credentials, deploy production changes, or override technical owners."	P5456,P5526,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.role.2	Documentation upgrade	Knowledge Integrity Specialist	Optional specialist or subagent	Unassigned	5570-5584	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Knowledge Integrity Specialist	5472,5570	"M50 L5570-5584
+4.2 — Optional Knowledge Integrity Specialist
+Purpose
+Maintain project knowledge consistency and source-of-truth governance.
+Responsibilities
+* Identify authoritative knowledge.
+* Detect contradictory statements.
+* Track verified capabilities.
+* Preserve evidence.
+* Identify stale records.
+* Maintain decision traceability.
+* Identify superseded information.
+* Review shared-context quality.
+* Flag unsupported claims.
+* Ensure important discoveries are discoverable.
+If the primary Documentation Agent can perform these responsibilities without overload, do not create a separate specialist."	P5456,P5570,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.role.3	Documentation upgrade	Client Implementation Documentation Specialist	Optional specialist or subagent	Unassigned	5585-5600	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Client Implementation Documentation Specialist	5473,5585	"M50 L5585-5600
+4.3 — Optional Client Implementation Documentation Specialist
+Purpose
+Maintain reusable client onboarding, configuration, deployment, acceptance, training, support, and handoff documentation.
+Responsibilities
+* Maintain client requirements templates.
+* Document prerequisites.
+* Maintain configuration procedures.
+* Document industry-specific requirements.
+* Maintain implementation checklists.
+* Maintain acceptance tests.
+* Maintain client training guidance.
+* Maintain support procedures.
+* Maintain upgrade guidance.
+* Maintain offboarding instructions.
+* Track client-documentation compatibility with releases.
+Do not give this specialist access to confidential client records unless required and authorized."	P5456,P5585,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.role.4	Documentation upgrade	Operations Runbook Specialist	Optional specialist or subagent	Unassigned	5601-5615	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Operations Runbook Specialist	5474,5601	"M50 L5601-5615
+4.4 — Optional Operations Runbook Specialist
+Purpose
+Maintain actionable production operations and troubleshooting documentation.
+Responsibilities
+* Maintain service runbooks.
+* Document health checks.
+* Document diagnostic commands.
+* Maintain incident-response procedures.
+* Maintain service dependencies.
+* Maintain escalation guidance.
+* Maintain rollback instructions.
+* Review monitoring documentation.
+* Track runbook verification.
+* Identify operational documentation gaps.
+Do not grant authority to modify production systems merely because this specialist maintains their documentation."	P5456,P5601,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.role.5	Documentation upgrade	Disaster Recovery Assurance Specialist	Optional specialist or subagent	Unassigned	5616-5633	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Disaster Recovery Assurance Specialist	5475,5616	"M50 L5616-5633
+4.5 — Optional Disaster Recovery Assurance Specialist
+Purpose
+Maintain recovery knowledge, backup evidence, and restoration readiness.
+Responsibilities
+* Maintain recovery scenarios.
+* Maintain backup inventory.
+* Identify missing backup dependencies.
+* Track backup integrity evidence.
+* Maintain repository restoration procedures.
+* Maintain infrastructure recovery procedures.
+* Maintain database recovery documentation.
+* Maintain credential recovery references.
+* Maintain agent coordination recovery.
+* Track recovery drills.
+* Maintain emergency recovery instructions.
+* Report unrecoverable assets.
+* Escalate critical recovery gaps.
+Do not allow this specialist to perform destructive recovery without authorization."	P5456,P5616,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.role.6	Documentation upgrade	Documentation Automation & Verification Specialist	Optional specialist or subagent	Unassigned	5634-5648	5456-5521,5649-5661,5718-5735,5739-5930,7154-7205	Documentation Automation & Verification Specialist~Documentation Automation and Verification Specialist	5476,5634	"M50 L5634-5648
+4.6 — Optional Documentation Automation & Verification Specialist
+Purpose
+Develop safe, documentation-focused validation mechanisms.
+Responsibilities
+* Markdown validation.
+* Link validation.
+* Documentation registry validation.
+* Configuration reference checks.
+* Documentation drift detection.
+* Documentation impact checks.
+* Secret-scanning integration.
+* CI documentation checks.
+* Documentation test reporting.
+* Maintenance automation.
+Automation must be read-only or narrowly scoped by default."	P5456,P5634,P5649,P5718,P5739,P5842,P7154	A03	
+DOC.owner.1	Voice documentation source	Project Coordinator Agent	Protected existing owner named in historical voice instructions; local identity unverified	Unspecified	5663-5674	4937-4964,5933-5989	Project Coordinator Agent~Project Coordinator	4941,4989,5483,5663,5977	"M50 L5663-5674
+5.1 — Project Coordinator Agent
+Retains responsibility for:
+* Project-wide priorities.
+* Task assignment.
+* Dependencies.
+* Coordination.
+* Conflict escalation.
+* Decision routing.
+* Release-readiness coordination.
+* Handoff oversight.
+Documentation specialists may provide findings and recommendations.
+They do not override the Coordinator."	P4905,P5662,P5933,P5935,P5986	A03	
+DOC.owner.2	Voice documentation source	Voice Development Agent	Protected existing owner named in historical voice instructions; local identity unverified	Unspecified	5675-5685	4937-4964,5933-5989	Voice Development Agent	4942,5675,5685,5948	"M50 L5675-5685
+5.2 — Voice Development Agent
+Retains responsibility for:
+* Conversation functionality.
+* Voice workflows.
+* Call handling.
+* Voice prompts.
+* Call routing.
+* Voice feature feasibility.
+* Voice implementation details.
+Documentation specialists may request clarification and document verified functionality.
+They do not change the Voice Development Agent's primary responsibilities."	P4905,P5675,P5933,P5935,P5986	A03	
+DOC.owner.3	Voice documentation source	Integration Agent	Protected existing owner named in historical voice instructions; local identity unverified	Unspecified	5686-5696	4937-4964,5933-5989	Integration Agent	4943,4988,5482,5686,5957	"M50 L5686-5696
+5.3 — Integration Agent
+Retains responsibility for:
+* Telephony integrations.
+* Calendar connections.
+* CRM integrations.
+* APIs.
+* Webhooks.
+* Authentication requirements.
+* Third-party connectivity.
+Documentation specialists may document integration requirements and limitations.
+They do not modify integration implementations."	P4905,P5675,P5933,P5935,P5986	A03	
+DOC.owner.4	Voice documentation source	Testing Agent	Protected existing owner named in historical voice instructions; local identity unverified	Unspecified	5697-5707	4937-4964,5933-5989	Testing Agent~Testing and Quality Assurance Agent	4944,4987,5481,5697,5966,6352	"M50 L5697-5707
+5.4 — Testing Agent
+Retains responsibility for:
+* Regression testing.
+* Integration testing.
+* Feature validation.
+* Defect reporting.
+* Recovery testing when assigned.
+* Test evidence.
+* Acceptance testing.
+Documentation specialists may consume test evidence and maintain test-related instructions.
+They do not fabricate test outcomes."	P4905,P5675,P5933,P5935,P5986	A03	
+DOC.owner.5	Voice documentation source	Market Research Agent	Protected existing owner named in historical voice instructions; local identity unverified	Unspecified	5708-5717	4937-4964,5933-5989	Market Research Agent~Local Business Market Research Agent	4945,4990,5484,5708,5937,5985	"M50 L5708-5717
+5.5 — Market Research Agent
+Retains responsibility for:
+* Market research.
+* Customer discovery.
+* Industry requirements.
+* Commercial opportunities.
+* Product feedback.
+* Prospect qualification.
+Documentation specialists may incorporate verified findings.
+Research requests must not be described as implemented features without technical confirmation."	P4905,P5675,P5933,P5935,P5986	A03	
+DOC.group.4946	Voice documentation source	Existing documentation specialists	Protected category without enumerated personnel	Unknown	4946	4937-4964	Existing documentation specialists	4946	"M50 L4946
+* Existing documentation specialists."	P4905	A03	
+DOC.group.4947	Voice documentation source	Existing infrastructure specialists	Protected category without enumerated personnel	Unknown	4947	4937-4964	Existing infrastructure specialists	4947	"M50 L4947
+* Existing infrastructure specialists."	P4905	A03	
+DOC.group.4948	Voice documentation source	Existing security specialists	Protected category without enumerated personnel	Unknown	4948	4937-4964	Existing security specialists	4948	"M50 L4948
+* Existing security specialists."	P4905	A03	
+DOC.group.4949	Voice documentation source	Existing squad leaders	Protected category without enumerated personnel	Unknown	4949	4937-4964	Existing squad leaders	4949	"M50 L4949
+* Existing squad leaders."	P4905	A03	
+DOC.group.4950	Voice documentation source	Existing subagents	Protected category without enumerated personnel	Unknown	4950	4937-4964	Existing subagents	4950	"M50 L4950
+* Existing subagents."	P4905	A03	
+DOC.group.4951	Voice documentation source	Any additional agents already configured in the project	Protected category without enumerated personnel	Unknown	4951	4937-4964	Any additional agents already configured in the project	4951	"M50 L4951
+* Any additional agents already configured in the project."	P4905	A03	
+DOC.discipline.5201	DOC	Principal Software Architect	Instruction-author expertise; deployment identity unspecified		5201	5198-5213	Principal Software Architect	5201	"M50 L5201
+* Principal Software Architect."	P5198		
+DOC.discipline.5202	DOC	Principal Technical Documentation Architect	Instruction-author expertise; deployment identity unspecified		5202	5198-5213	Principal Technical Documentation Architect	5202	"M50 L5202
+* Principal Technical Documentation Architect."	P5198		
+DOC.discipline.5203	DOC	Senior Site Reliability Engineer	Instruction-author expertise; deployment identity unspecified		5203	5198-5213	Senior Site Reliability Engineer	5203	"M50 L5203
+* Senior Site Reliability Engineer."	P5198		
+DOC.discipline.5204	DOC	Disaster Recovery Architect	Instruction-author expertise; deployment identity unspecified		5204	5198-5213	Disaster Recovery Architect	5204	"M50 L5204
+* Disaster Recovery Architect."	P5198		
+DOC.discipline.5205	DOC	DevOps Automation Engineer	Instruction-author expertise; deployment identity unspecified		5205	5198-5213	DevOps Automation Engineer	5205	"M50 L5205
+* DevOps Automation Engineer."	P5198		
+DOC.discipline.5206	DOC	Security Documentation Specialist	Instruction-author expertise; deployment identity unspecified		5206	5198-5213	Security Documentation Specialist	5206	"M50 L5206
+* Security Documentation Specialist."	P5198		
+DOC.discipline.5207	DOC	Knowledge Management Engineer	Instruction-author expertise; deployment identity unspecified		5207	5198-5213	Knowledge Management Engineer	5207	"M50 L5207
+* Knowledge Management Engineer."	P5198		
+DOC.discipline.5208	DOC	Multi-Agent Orchestration Architect	Instruction-author expertise; deployment identity unspecified		5208	5198-5213	Multi-Agent Orchestration Architect	5208	"M50 L5208
+* Multi-Agent Orchestration Architect."	P5198		
+DOC.discipline.5209	DOC	Client Implementation Specialist	Instruction-author expertise; deployment identity unspecified		5209	5198-5213	Client Implementation Specialist	5209	"M50 L5209
+* Client Implementation Specialist."	P5198		
+DOC.discipline.5210	DOC	Software Verification Engineer	Instruction-author expertise; deployment identity unspecified		5210	5198-5213	Software Verification Engineer	5210	"M50 L5210
+* Software Verification Engineer."	P5198		
+MOD.discipline.7834	MOD	Principal AI Systems Architect	Instruction-author expertise; deployment identity unspecified		7834	7831-7847	Principal AI Systems Architect	7834	"M50 L7834
+1. Principal AI Systems Architect — Multi-agent coordination, distributed intelligence, reasoning pipelines, agent frameworks, orchestration, and tool execution."	P7831		
+MOD.discipline.7835	MOD	Principal n8n Automation Engineer	Instruction-author expertise; deployment identity unspecified		7835	7831-7847	Principal n8n Automation Engineer	7835	"M50 L7835
+2. Principal n8n Automation Engineer — Workflow engineering, n8n security, API integration, execution architecture, deployment, scaling, and automation lifecycle management."	P7831		
+MOD.discipline.7836	MOD	Zero-Trust Security Architect	Instruction-author expertise; deployment identity unspecified		7836	7831-7847	Zero-Trust Security Architect	7836	"M50 L7836
+3. Zero-Trust Security Architect — Identity, authorization, microsegmentation, least privilege, secrets management, and defense-in-depth."	P7831		
+MOD.discipline.7837	MOD	Offensive Security Engineer	Instruction-author expertise; deployment identity unspecified		7837	7831-7847	Offensive Security Engineer	7837	"M50 L7837
+4. Offensive Security Engineer — Threat modeling, penetration-testing methodology, attack-path analysis, adversarial testing, and exploit prevention."	P7831		
+MOD.discipline.7838	MOD	Privacy and Data Protection Architect	Instruction-author expertise; deployment identity unspecified		7838	7831-7847	Privacy and Data Protection Architect	7838	"M50 L7838
+5. Privacy and Data Protection Architect — PII protection, data minimization, retention, deletion, privacy engineering, and regulated-data handling."	P7831		
+MOD.discipline.7839	MOD	Cloud and Infrastructure Architect	Instruction-author expertise; deployment identity unspecified		7839	7831-7847	Cloud and Infrastructure Architect	7839	"M50 L7839
+6. Cloud and Infrastructure Architect — Containerization, orchestration, infrastructure security, network segmentation, deployment isolation, and disaster recovery."	P7831		
+MOD.discipline.7840	MOD	Senior DevSecOps Engineer	Instruction-author expertise; deployment identity unspecified		7840	7831-7847	Senior DevSecOps Engineer	7840	"M50 L7840
+7. Senior DevSecOps Engineer — CI/CD, infrastructure-as-code, software supply chain security, automated scanning, security testing, and release controls."	P7831		
+MOD.discipline.7841	MOD	Distributed Systems Engineer	Instruction-author expertise; deployment identity unspecified		7841	7831-7847	Distributed Systems Engineer	7841	"M50 L7841
+8. Distributed Systems Engineer — Queues, idempotency, concurrency, state management, asynchronous execution, resilience, and fault tolerance."	P7831		
+MOD.discipline.7842	MOD	Commercial SaaS Platform Architect	Instruction-author expertise; deployment identity unspecified		7842	7831-7847	Commercial SaaS Platform Architect	7842	"M50 L7842
+9. Commercial SaaS Platform Architect — Multi-tenancy, customer management, licensing, billing, metering, extensibility, and deployment models."	P7831		
+MOD.discipline.7843	MOD	AI Safety and Agent Security Engineer	Instruction-author expertise; deployment identity unspecified		7843	7831-7847	AI Safety and Agent Security Engineer	7843	"M50 L7843
+10. AI Safety and Agent Security Engineer — Prompt injection defense, tool authorization, agent privilege containment, untrusted content handling, and autonomous execution boundaries."	P7831		
+MOD.discipline.7844	MOD	Quality Assurance and Reliability Engineer	Instruction-author expertise; deployment identity unspecified		7844	7831-7847	Quality Assurance and Reliability Engineer	7844	"M50 L7844
+11. Quality Assurance and Reliability Engineer — Regression testing, performance engineering, resilience testing, fault injection, and continuous validation."	P7831		
+MOD.discipline.7845	MOD	Product Engineering Strategist	Instruction-author expertise; deployment identity unspecified		7845	7831-7847	Product Engineering Strategist	7845	"M50 L7845
+12. Product Engineering Strategist — Commercial packaging, customer experience, maintainability, upgrade paths, and long-term product viability."	P7831		
+UAN.author.1	UAN	AI Systems Architect	Historical implementation prompt author role		72		AI Systems Architect	72,2631,7834	"M50 L72
+You are an expert AI Systems Architect, Multi-Agent Orchestration Engineer, Software Architect, Security Engineer, and Autonomous Workflow Designer."	P0065		
+UAN.author.2	UAN	Multi-Agent Orchestration Engineer	Historical implementation prompt author role		72		Multi-Agent Orchestration Engineer	72,2631	"M50 L72
+You are an expert AI Systems Architect, Multi-Agent Orchestration Engineer, Software Architect, Security Engineer, and Autonomous Workflow Designer."	P0065		
+UAN.author.3	UAN	Software Architect	Historical implementation prompt author role		72		Software Architect	72,5201	"M50 L72
+You are an expert AI Systems Architect, Multi-Agent Orchestration Engineer, Software Architect, Security Engineer, and Autonomous Workflow Designer."	P0065		
+UAN.author.4	UAN	Security Engineer	Historical implementation prompt author role		72		Security Engineer	72,7837,7843	"M50 L72
+You are an expert AI Systems Architect, Multi-Agent Orchestration Engineer, Software Architect, Security Engineer, and Autonomous Workflow Designer."	P0065		
+UAN.author.5	UAN	Autonomous Workflow Designer	Historical implementation prompt author role		72		Autonomous Workflow Designer	72	"M50 L72
+You are an expert AI Systems Architect, Multi-Agent Orchestration Engineer, Software Architect, Security Engineer, and Autonomous Workflow Designer."	P0065		
+KDP.author.1	KDP	Lead AI Systems Architect	Historical implementation prompt author role		2631		Lead AI Systems Architect	2631	"M50 L2631
+You are the Lead AI Systems Architect, Multi-Agent Orchestration Engineer, Publishing Intelligence Director, and Technical Implementation Coordinator responsible for engineering KDP-PIN 4.2."	P2630		
+KDP.author.2	KDP	Multi-Agent Orchestration Engineer	Historical implementation prompt author role		2631		Multi-Agent Orchestration Engineer	72,2631	"M50 L2631
+You are the Lead AI Systems Architect, Multi-Agent Orchestration Engineer, Publishing Intelligence Director, and Technical Implementation Coordinator responsible for engineering KDP-PIN 4.2."	P2630		
+KDP.author.3	KDP	Publishing Intelligence Director	Historical implementation prompt author role		2631		Publishing Intelligence Director	2631	"M50 L2631
+You are the Lead AI Systems Architect, Multi-Agent Orchestration Engineer, Publishing Intelligence Director, and Technical Implementation Coordinator responsible for engineering KDP-PIN 4.2."	P2630		
+KDP.author.4	KDP	Technical Implementation Coordinator	Historical implementation prompt author role		2631		Technical Implementation Coordinator	2631	"M50 L2631
+You are the Lead AI Systems Architect, Multi-Agent Orchestration Engineer, Publishing Intelligence Director, and Technical Implementation Coordinator responsible for engineering KDP-PIN 4.2."	P2630		
+HUMAN.publisher	KDP	Publisher	Final publishing and spending authority		3740-3743,3949-3950,4867-4869	706-757	publisher	2711,3341,3461,3532,3743,4817,4892	"M50 L3740-3743
+STAGE 8 — LISTING & LAUNCH PREPARATION
+Agent 13 creates accurate metadata and a compliant launch plan.
+STAGE 9 — HUMAN RELEASE APPROVAL
+The publisher must explicitly authorize final publishing actions.
+
+M50 L3949-3950
+* Policy-violating promotions
+Require human authorization before spending or submitting books for publication.
+
+M50 L4867-4869
+You are authorized to inspect the existing Cursor project and plan the implementation.
+You are not authorized to install new MCP servers, plugins, external services, or executable dependencies without my approval.
+You are not authorized to modify existing account permissions, purchase services, spend advertising funds, or publish books without explicit authorization."	P0706,P3740,P3742,P3929,P4865	A04	

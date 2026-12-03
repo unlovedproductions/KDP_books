@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "domain_id": "kdp_pin",
+  "name": "KDP Publishing Intelligence Network",
+  "version": "5.0.0",
+  "description": "Amazon KDP research, commercial validation, book production, independent compliance and release preparation under approved R1.",
+  "agent_profiles": [
+    {"id": "KDP.00", "name": "PUBLISHING COMMANDER", "role": "commander"},
+    {"id": "KDP.01", "name": "EMERGING TREND RADAR", "role": "specialist"},
+    {"id": "KDP.02", "name": "AMAZON MARKET DETECTIVE", "role": "specialist"},
+    {"id": "KDP.03", "name": "KEYWORD INTELLIGENCE ANALYST", "role": "specialist"},
+    {"id": "KDP.04", "name": "READER DEMAND ANALYST", "role": "specialist"},
+    {"id": "KDP.05", "name": "BOOK FORMAT STRATEGIST", "role": "specialist"},
+    {"id": "KDP.06", "name": "FINANCIAL & PROFITABILITY ANALYST", "role": "specialist"},
+    {"id": "KDP.07", "name": "OPPORTUNITY SCORING ANALYST", "role": "specialist"},
+    {"id": "KDP.08", "name": "SKEPTICAL MARKET AUDITOR", "role": "specialist"},
+    {"id": "KDP.09", "name": "BOOK CONCEPT ARCHITECT", "role": "specialist"},
+    {"id": "KDP.10", "name": "PROFESSIONAL BOOK CREATOR", "role": "specialist"},
+    {"id": "KDP.11", "name": "BOOK DESIGN & PRODUCTION SPECIALIST", "role": "specialist"},
+    {"id": "KDP.12", "name": "KDP COMPLIANCE OFFICER", "role": "compliance"},
+    {"id": "KDP.13", "name": "LISTING & LAUNCH STRATEGIST", "role": "specialist"},
+    {"id": "KDP.14", "name": "PERFORMANCE INTELLIGENCE ANALYST", "role": "specialist"},
+    {"id": "kdp.documentation-agent", "name": "Documentation Agent", "role": "documentation"},
+    {"id": "kdp.recovery-agent", "name": "Recovery Agent", "role": "recovery"}
+  ],
+  "squad_definitions": [
+    {"id": "KDP.A", "name": "MARKET DISCOVERY & INTELLIGENCE", "members": ["KDP.01", "KDP.02", "KDP.03", "KDP.04", "KDP.05"]},
+    {"id": "KDP.B", "name": "COMMERCIAL VALIDATION", "members": ["KDP.06", "KDP.07", "KDP.08"]},
+    {"id": "KDP.C", "name": "BOOK CREATION & PRODUCTION", "members": ["KDP.09", "KDP.10", "KDP.11"]},
+    {"id": "KDP.D", "name": "COMPLIANCE & QUALITY", "members": ["KDP.12"]},
+    {"id": "KDP.E", "name": "LAUNCH & PERFORMANCE", "members": ["KDP.13", "KDP.14"]}
+  ],
+  "workflows": [
+    {"id": "kdp_pin.discovery", "summary": "Demand-driven dispatch by the Publishing Commander for market discovery and independent commercial validation.", "source_refs": ["R1:P2763", "R1:P3156", "R1:chapter-07"]},
+    {"id": "kdp_pin.production-release", "summary": "Gated production, independent review, listing preparation, field recheck and human release approval.", "source_refs": ["R1:chapter-08"]},
+    {"id": "kdp_pin.performance", "summary": "Analyze actual authorized post-launch records and feed verified outcomes back into opportunity decisions.", "source_refs": ["R1:P3954"]},
+    {"id": "kdp_pin.service-workflows", "summary": "Maintain scoped documentation and evidence-backed handoffs; record and validate recovery checkpoints before authorized resumption.", "source_refs": ["R1:chapter-12", "R1:chapter-13", "R1:chapter-16"]}
+  ],
+  "tool_requirements": [
+    {"id": "kdp_pin.connectors", "summary": "Use supporting research, evidence and reporting tools only within their approved scopes; no integrations are configured by registration.", "source_refs": ["R1:P3449", "R1:chapter-11"]}
+  ],
+  "memory_namespace": "kdp_pin",
+  "evidence_requirements": [
+    {"id": "kdp_pin.source-evidence", "summary": "Record sources, confidence, freshness, gaps and contradictions; retain verification evidence and decision provenance.", "source_refs": ["R1:chapter-06", "R1:P3574", "R1:P3675"]}
+  ],
+  "scoring_rules": [
+    {"id": "kdp_pin.opportunity-score", "summary": "Preserve the 100-point KDP rubric and the separate confidence, readiness, risk, durability, maturity and freshness measures.", "source_refs": ["R1:P2969", "R1:P3574"]}
+  ],
+  "quality_gates": [
+    {"id": "kdp_pin.commercial-gate", "summary": "Before production, require buyer and demand evidence, differentiation, viable economics, feasibility, independent Agent 08 review and a recorded commander decision.", "source_refs": ["R1:P3675"], "agent_ids": ["KDP.08", "KDP.00"]},
+    {"id": "kdp_pin.book-qa", "summary": "Require editorial and full-file QA and independent compliance; critical failures block release readiness.", "source_refs": ["R1:P3085", "R1:P3697", "R1:P3738", "R1:P3747", "R1:P3901"], "agent_ids": ["KDP.12"]},
+    {"id": "kdp_pin.listing-recheck", "summary": "After Agent 13 prepares or edits a listing, Agent 12 rechecks changed previously reviewed metadata fields before human release approval; carry forward unchanged reviews, reopen later changes and independently review newly added in-scope fields.", "source_refs": ["R1:A04", "R1:P3085", "R1:P3740", "R1:P3742", "R1:P3929"], "agent_ids": ["KDP.12", "KDP.13"]}
+  ],
+  "approval_rules": [
+    {"id": "kdp_pin.human-approval", "summary": "Record the human publisher's approval for the specific release after the required checks. Obtain separate scoped approval for protected actions, integrations or spending; registration grants none.", "source_refs": ["R1:A04", "R1:P1035", "R1:P3742", "R1:chapter-11"]}
+  ],
+  "output_contracts": [
+    {"id": "kdp_pin.reports", "summary": "Follow the approved standardized reports, audits, release-readiness evidence and performance outputs.", "source_refs": ["R1:P1023", "R1:P1065", "R1:P3985"]}
+  ],
+  "commands": [
+    {"id": "kdp_pin.command-routing", "summary": "Preserve the approved command catalog and active-domain routing; clarify ambiguous targets before dispatch.", "source_refs": ["R1:A05", "R1:P4287", "R1:chapter-10"]}
+  ],
+  "success_metrics": [
+    {"id": "kdp_pin.performance-metrics", "summary": "Track actual sales, royalties, advertising outcomes, contribution margin, break-even progress and forecast accuracy.", "source_refs": ["R1:P3954", "R1:P3985"]}
+  ],
+  "service_bindings": {
+    "documentation": {"agent_id": "kdp.documentation-agent", "domain_id": "kdp_pin", "implementation": "local.documentation"},
+    "recovery": {"agent_id": "kdp.recovery-agent", "domain_id": "kdp_pin", "implementation": "local.recovery"}
+  }
+}

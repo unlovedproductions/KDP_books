@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KDP-PIN · Review R1</title><style>body{max-width:960px;margin:2.4rem auto;padding:0 1.2rem 3rem;font:16px/1.6 system-ui,sans-serif;color:#183342}h1,h2,h3{line-height:1.18}h2{margin-top:2em;border-bottom:1px solid #b6cac6;padding-bottom:.25em}a{color:#086659}table{border-collapse:collapse;display:block;overflow-x:auto}td,th{padding:.45em .65em;border:1px solid #c6d8d4;text-align:left;vertical-align:top}th,summary{background:#eff6f4}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}details{margin:.65em 0 1.1em}summary{cursor:pointer;padding:.5em .7em;font-weight:600}li{margin:.2em 0}:target{outline:2px solid #a6cdbd}section{margin-top:2rem}</style><body><h1 id="kdp-pin-50--reconstruction-and-architecture-review">KDP-PIN 5.0 · Reconstruction and architecture review</h1>
+<p><strong>R1 is ready for owner review.</strong> The full master applies the five approved decisions. Open the master for requirements, the model for system behavior, and the walkthroughs for what should happen when a decision, dependency or external action fails.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Read</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="MASTER_READER.html">Reconstructed master</a></td>
+<td>Standalone authoritative candidate with the complete original wording rearranged by architectural subject.</td>
+</tr>
+<tr class="even">
+<td><a href="review/ARCHITECTURE_MODEL.md">Architecture model</a> and <a href="WALKTHROUGHS.html">worked cases</a></td>
+<td>Roles and six planes, publishing gates, tenant boundary, storage, handoffs, commands and failure recovery.</td>
+</tr>
+<tr class="odd">
+<td><a href="review/AUDIT.md">Preservation audit</a> and <a href="review/CRITICAL_REVIEW.md">critical review</a></td>
+<td>What was checked, what changed after review, and what must be verified in a real environment.</td>
+</tr>
+<tr class="even">
+<td><a href="trace/authorized_changes.tsv">Authorized changes</a> and <a href="trace/conflicts_and_open_decisions.tsv">issue resolutions</a></td>
+<td>The five owner decisions, the 17 historical issues and their present disposition.</td>
+</tr>
+<tr class="odd">
+<td><a href="review/gaps_and_proposals.tsv">Gaps and proposals</a></td>
+<td>Technical details left for explicit implementation choices or later evidence. These entries confer no production authority.</td>
+</tr>
+<tr class="even">
+<td><a href="registers/roles.tsv">Roles</a>, <a href="registers/squads.tsv">squads</a>, <a href="registers/components_workflows_and_contracts.tsv">components and packs</a> and <a href="registers/authority.tsv">authority</a></td>
+<td>Verbatim role definitions, original memberships, capabilities and permissions, with canonical references.</td>
+</tr>
+<tr class="odd">
+<td><a href="registers/relationships.tsv">Relationships and dependencies</a>, <a href="registers/interface_contracts.tsv">interface contracts</a> and <a href="registers/relationship_contract_index.tsv">contract bindings</a></td>
+<td>Sender, receiver, dispatch and acknowledgment conditions, ownership, error paths and proposed or unspecified wire details.</td>
+</tr>
+<tr class="even">
+<td><a href="registers/requirement_families.tsv">Requirement families</a>, <a href="trace/requirement_dispositions.tsv">dispositions</a> and <a href="trace/clause_dispositions.tsv">clause spans</a></td>
+<td>Browse by subject or trace a specific occurrence. The force and scope fields must be read with the governing source.</td>
+</tr>
+<tr class="odd">
+<td><a href="trace/source_map.tsv">Source map</a> and <a href="trace/line_map.tsv">line map</a></td>
+<td>Trace from the historical master to the reconstructed passage, line or byte offset and back.</td>
+</tr>
+<tr class="even">
+<td><a href="trace/exact_repetitions.tsv">Exact repetitions</a> and <a href="registers/semantic_overlaps.tsv">semantic overlaps</a></td>
+<td>Repeated text remains present at every original occurrence. Distinct conditions and authorities remain separately traceable.</td>
+</tr>
+<tr class="odd">
+<td><a href="review/STAGE_1_HISTORICAL_REVIEW.md">System understanding report from Stage 1</a></td>
+<td>Historical context and original pre-decision questions. The current resolutions above control this candidate.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Review checkpoint.</strong> Confirm this reconstructed operating specification as the baseline before testing the practical capabilities of qwen3-coder-agent:16k in Cursor. A baseline approval does not grant tool installation, spending, external access or publication permission. The future implementation step count and prompt sequence follow calibration and a later roadmap decision.</p>
+<p><strong>Recovery.</strong> The original sources and their SHA-256 registry are in <code>sources/</code> and <code>trace/sources.tsv</code>. The historical master is M50. Passage identifiers beginning with P refer to labeled sections in the reconstructed master. Text indexes are UTF-8 tab-separated files with quoted multiline fields. Use a spreadsheet or CSV-aware parser. Source and canonical line intervals are inclusive; byte offsets are zero-based with an exclusive end. To check every delivered file and reconstruct the original master in memory, run <code>python3 verify.py</code>.</p>
+<h2>Verification result</h2><h1 id="preservation-and-validation-audit--r1">Preservation and validation audit · R1</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Result verified in this package</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Original preservation</td>
+<td>All three original Markdown sources are included as byte-identical snapshots.</td>
+</tr>
+<tr class="even">
+<td>Historical master coverage</td>
+<td>9,221 of 9,221 physical lines and 295,275 of 295,275 bytes recovered from the reconstructed master alone using the crosswalk. SHA-256 <code>ac7f7762ac268a8506cc81637db361944e65a69047502341d01c2e5a3619ffd0</code>.</td>
+</tr>
+<tr class="odd">
+<td>Canonical structure</td>
+<td>21 topical chapters, 214 source passages, exact-text forward and reverse maps. Each historical line has a canonical line and byte address.</td>
+</tr>
+<tr class="even">
+<td>Inventory and extraction</td>
+<td>Every non-layout source line is indexed. All 8,245 Stage 1 text occurrences are retained with exact source strings; these entries include headings, examples and context as well as requirements. 1,422 further coordinated-text spans retain their governing sentences. Neither count is presented as the number of unique functional requirements.</td>
+</tr>
+<tr class="odd">
+<td>Disposition</td>
+<td>8,245/8,245 occurrence IDs mapped to a disposition, scope, exact wording and destination. Conditional and illustrative content is retained. One unfinished sentence remains unresolved.</td>
+</tr>
+<tr class="even">
+<td>Applicability</td>
+<td>Shared requirements and domain-specific constraints are recoverable with the original triggering conditions. The five approved changes have distinct authority records. No original material was deleted, silently superseded, or consolidated into an abbreviated replacement. No single independent denominator exists for all semantically distinct active requirements.</td>
+</tr>
+<tr class="odd">
+<td>Agent identity</td>
+<td>94 role/participant records across all categories, including 15 named KDP agents. Each KDP role has a definition and supplemental references. Only KDP 01–14 have squad membership.</td>
+</tr>
+<tr class="even">
+<td>Squad coverage</td>
+<td>Five named publishing squads with 5/3/3/1/2 specialists respectively. Two additional registry records document conditional or unnamed organizational groupings from the voice source.</td>
+</tr>
+<tr class="odd">
+<td>Architecture and relationships</td>
+<td>1,234 component/workflow/source index records and 358 relationship records, including ordered procedure entries and 3 new owner-decision links. All link to canonical passages. Eighteen documented contract families cover these relationships; entries distinguish procedural ordering, logical membership and actual transfers.</td>
+</tr>
+<tr class="even">
+<td>Logical validation</td>
+<td>22 source-linked walkthroughs, 11 gap and proposal records, 17 historical issue dispositions and an explicit critical-review record. Positive and negative paths include the five owner decisions.</td>
+</tr>
+<tr class="odd">
+<td>Implementation</td>
+<td>No live publication, deployment, expenditure, runtime invocation, account access, tenant-isolation test or actual restore was used as evidence. The specification is awaiting owner approval before calibration.</td>
+</tr>
+</tbody>
+</table>
+<p>Digest of the reconstructed master: <code>451db3f45a9a2ffdf7b172afc75da6a7a88c6a70c3c31b3fe1d447c683154ea9</code>.</p>
+<p>Checking byte coverage proves that original source text survived. It does not certify the semantics of every possible combination of requirements or establish runtime safety. Review assumptions and unresolved deployment choices appear in the gap register. File digests can be checked with <code>python3 verify.py</code> from the extracted folder. The script reads the delivered files and performs its comparison in memory.</p>
+</body></html>

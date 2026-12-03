@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "domain_id": "research_sample",
+  "name": "Research Sample",
+  "version": "0.1.0",
+  "description": "Synthetic second domain for registration tests only.",
+  "agent_profiles": [
+    {"id": "research_sample.coordinator", "name": "Research Coordinator", "role": "commander"},
+    {"id": "research_sample.docs", "name": "Documentation Agent", "role": "documentation"},
+    {"id": "research_sample.restore", "name": "Recovery Agent", "role": "recovery"}
+  ],
+  "squad_definitions": [
+    {"id": "research_sample.review", "name": "Review", "members": ["research_sample.coordinator"]}
+  ],
+  "workflows": [{"id": "research_sample.review-brief", "summary": "Review one synthetic brief."}],
+  "tool_requirements": [{"id": "research_sample.local-input", "summary": "Require an approved local input artifact."}],
+  "memory_namespace": "research_sample",
+  "evidence_requirements": [{"id": "research_sample.traceability", "summary": "Every finding must identify its source."}],
+  "scoring_rules": [{"id": "research_sample.confidence", "summary": "Record findings as supported, uncertain or unsupported."}],
+  "quality_gates": [{"id": "research_sample.verify-citations", "summary": "Verify source links before handoff."}],
+  "approval_rules": [{"id": "research_sample.release-approval", "summary": "The owner must approve external release."}],
+  "output_contracts": [{"id": "research_sample.brief", "summary": "Provide findings, references and open questions."}],
+  "commands": [{"id": "research_sample.review-command", "summary": "Accept a scoped brief-review request."}],
+  "success_metrics": [{"id": "research_sample.claim-coverage", "summary": "Track the ratio of supported claims to total claims."}],
+  "service_bindings": {
+    "documentation": {"agent_id": "research_sample.docs", "domain_id": "research_sample", "implementation": "local.documentation"},
+    "recovery": {"agent_id": "research_sample.restore", "domain_id": "research_sample", "implementation": "local.recovery"}
+  }
+}
