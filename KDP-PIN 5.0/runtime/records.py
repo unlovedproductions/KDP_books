@@ -82,7 +82,8 @@ class Handoff:
         )
 
 
-def validate_handoff(handoff, plan, manifest, evidence_root):
+def validate_handoff_structure(handoff, plan, manifest):
+    """Structural handoff checks only; does not open or digest evidence files."""
     pack = validate_pack(manifest)
     if (pack["domain_id"], pack["pack_version"], configuration_fingerprint(manifest)) != (
         plan.scope.domain_id, plan.scope.pack_version, plan.scope.configuration_sha256,
@@ -96,15 +97,38 @@ def validate_handoff(handoff, plan, manifest, evidence_root):
         errors.append("sender and recipient must be distinct")
     if errors:
         raise ContractError("; ".join(errors))
-    with EvidenceRoot(evidence_root) as root:
-        for ref in (*handoff.artifacts, *handoff.evidence):
-            root.check(ref)
     return {
         "status": "acknowledged-assertion" if handoff.acknowledgment else "proposed",
         "record": asdict(handoff), **NO_AUTHORITY,
         "provenance": {
+            "checked": (
+                "selected plan binding, pack identities, required artifact/evidence references, "
+                "and acknowledgment structure"
+            ),
+            "acknowledgment": (
+                "supplied assertion; not authenticated acceptance"
+                if handoff.acknowledgment else "not supplied"
+            ),
+            "evidence_files": "not verified",
+            "not_verified": [
+                "delivery", "acceptance", "execution", "task completion", "evidence-file contents",
+            ],
+        },
+    }
+
+
+def validate_handoff(handoff, plan, manifest, evidence_root):
+    result = validate_handoff_structure(handoff, plan, manifest)
+    with EvidenceRoot(evidence_root) as root:
+        for ref in (*handoff.artifacts, *handoff.evidence):
+            root.check(ref)
+    return {
+        "status": result["status"],
+        "record": result["record"], **NO_AUTHORITY,
+        "provenance": {
             "checked": "selected plan binding, pack identities and local SHA-256 digests",
-            "acknowledgment": "supplied assertion; not authenticated acceptance" if handoff.acknowledgment else "not supplied",
+            "acknowledgment": result["provenance"]["acknowledgment"],
+            "evidence_files": "verified against confined evidence root",
             "not_verified": ["delivery", "acceptance", "execution", "task completion"],
         },
     }
@@ -180,6 +204,10 @@ class Checkpoint:
 def _require_fresh(observed, now, field):
     if not timedelta(0) <= now - observed <= MAX_AGE:
         raise ContractError(f"{field} is stale or in the future (local policy: 24 hours)")
+
+
+def _iso(observed):
+    return observed.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _receipt(data, kind, checkpoint, now, fields):
@@ -277,14 +305,15 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
         if result is None:
             raise ContractError(f"supporting result {ref} is missing, invalid or duplicates an input artifact or receipt")
         fields = (binding_key, "summary", "disposition") if required_result else (binding_key, "summary")
-        observed = _receipt(result, kind, checkpoint, now, fields)
-        if result[binding_key] != binding_value or observed > receipt_time:
+        result_time = _receipt(result, kind, checkpoint, now, fields)
+        if result[binding_key] != binding_value or result_time > receipt_time:
             raise ContractError(f"supporting result {ref} has the wrong binding or contradicts receipt chronology")
         if required_result and result["disposition"] != required_result:
             raise ContractError(f"supporting result {ref} does not record the required {required_result} disposition")
         text(result["summary"], "supporting result summary")
-        return ref
+        return ref, result_time
 
+    # Prerequisite assessment uses supporting-result observed_at, not enclosing receipt time.
     local_outcomes = {}
     for actions, uncertain in ((checkpoint.confirmed_actions, False), (checkpoint.uncertain_actions, True)):
         for action in actions:
@@ -295,26 +324,52 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
                 if steps[step_id].authorization_requirement:
                     raise ContractError("protected prior action outcome cannot be established by local files")
                 kind = "local-reconciliation" if uncertain else "local-action-outcome"
-                data, observed = receipt(action.evidence_id, kind, ("step_id", "outcome", "supporting_evidence_id"))
+                data, receipt_time = receipt(action.evidence_id, kind, ("step_id", "outcome", "supporting_evidence_id"))
                 if data["step_id"] != step_id or data["outcome"] != "local-result-recorded":
                     raise ContractError("receipt does not establish a documented local result for this step")
-                if (uncertain and observed < checkpoint.captured_at) or (not uncertain and observed > checkpoint.captured_at):
+                if ((uncertain and receipt_time < checkpoint.captured_at)
+                        or (not uncertain and receipt_time > checkpoint.captured_at)):
                     raise ContractError("receipt chronology contradicts the checkpoint action state")
                 required = steps[step_id].required_result
-                result_ref = supporting_ref(data, "local-step-result", "step_id", step_id, observed, required)
+                result_ref, result_time = supporting_ref(
+                    data, "local-step-result", "step_id", step_id, receipt_time, required,
+                )
                 assertion = {"kind": kind, "step_id": step_id, "receipt_id": action.evidence_id,
-                             "supporting_evidence_id": result_ref, "provenance": "locally checked record; outcome is asserted"}
+                             "supporting_evidence_id": result_ref,
+                             "result_observed_at": _iso(result_time), "receipt_observed_at": _iso(receipt_time),
+                             "provenance": "locally checked record; outcome is asserted"}
                 if required:
                     assertion["asserted_disposition"] = required
                 assertions.append(assertion)
-                local_outcomes[step_id] = observed
+                local_outcomes[step_id] = result_time
             except ContractError as error:
                 label = "uncertain prior action; reconciliation required" if uncertain else "unsubstantiated confirmed action"
                 blockers.append(f"{step_id}: {label}: {error}")
-    for step_id, observed in local_outcomes.items():
+    inconsistent = set()
+    for step_id, result_time in local_outcomes.items():
         for dep in steps[step_id].depends_on:
-            if dep not in local_outcomes or local_outcomes[dep] > observed:
+            if dep not in local_outcomes:
                 blockers.append(f"{step_id}: outcome contradicts unresolved or later prerequisite {dep}")
+                inconsistent.add(step_id)
+            elif local_outcomes[dep] > result_time:
+                blockers.append(
+                    f"{step_id}: supporting-result chronology contradicts prerequisite {dep}: "
+                    f"{step_id} result observed_at {_iso(result_time)} predates {dep} result "
+                    f"observed_at {_iso(local_outcomes[dep])}; a later receipt cannot hide "
+                    f"inconsistent supporting-result order"
+                )
+                inconsistent.add(step_id)
+    changed = True
+    while changed:
+        changed = False
+        for step_id in local_outcomes:
+            if step_id in inconsistent:
+                continue
+            if any(dep in inconsistent for dep in steps[step_id].depends_on):
+                inconsistent.add(step_id)
+                changed = True
+    usable_outcomes = {step_id: result_time for step_id, result_time in local_outcomes.items()
+                       if step_id not in inconsistent}
 
     needs_good = bool(checkpoint.uncertain_actions) or "recovery-review" in steps
     if checkpoint.last_known_good or needs_good:
@@ -323,9 +378,11 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
             artifact_id = ident(data["artifact_id"], "last-known-good artifact_id")
             if artifact_id not in {a.id for a in checkpoint.artifacts} or observed > checkpoint.captured_at:
                 raise ContractError("last-known-good must establish a planned artifact revision at or before capture")
+            support_ref, _support_time = supporting_ref(
+                data, "local-artifact-verification", "artifact_id", artifact_id, observed,
+            )
             assertions.append({"kind": "last-known-good", "receipt_id": checkpoint.last_known_good,
-                               "supporting_evidence_id": supporting_ref(data, "local-artifact-verification", "artifact_id",
-                                                                        artifact_id, observed),
+                               "supporting_evidence_id": support_ref,
                                "provenance": "local applicability assertion"})
         except ContractError as error:
             blockers.append(f"last-known-good: {error}")
@@ -334,7 +391,7 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
     for step_id, step in steps.items():
         if step_id not in checkpoint.pending_actions:
             continue
-        unresolved = [dep for dep in step.depends_on if dep not in local_outcomes]
+        unresolved = [dep for dep in step.depends_on if dep not in usable_outcomes]
         requirement = step.authorization_requirement
         if requirement:
             auth = authorizations.get(step_id)
@@ -357,8 +414,12 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
                 expires = timestamp(data["expires_at"], "expires_at")
                 if expires <= now or not issued <= observed <= now:
                     raise ContractError("authorization assertion is expired or has inconsistent dates")
-                if any(issued < local_outcomes[dep] for dep in step.depends_on if steps[dep].phase == "human-gate"):
-                    raise ContractError("authorization predates the required human decision record")
+                decision_deps = [dep for dep in step.depends_on if steps[dep].phase == "human-gate"]
+                if any(dep not in usable_outcomes or issued < usable_outcomes[dep] for dep in decision_deps):
+                    raise ContractError(
+                        "authorization predates the required human decision record "
+                        "(compared to the decision supporting-result observed_at)"
+                    )
                 asserted_by = text(data["asserted_by"], "asserted_by")
                 assertions.append({"kind": "authorization", "step_id": step_id, "receipt_id": auth.evidence_id,
                                    "asserted_by": asserted_by, "provenance": "supplied assertion; authority not authenticated"})
@@ -377,8 +438,13 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
         "waiting_on_prerequisites": waiting, "authorization_requirements": requirements, **NO_AUTHORITY,
         "provenance": {
             "locally_checked": checked, "supplied_assertions": assertions,
-            "prerequisite_outcome_records": sorted(local_outcomes),
+            "prerequisite_outcome_records": sorted(usable_outcomes),
             "freshness": "24 hours for checkpoint and receipts, with separate authorization expiry",
+            "chronology": (
+                "prerequisite order uses each supporting local-step-result observed_at; "
+                "receipt observed_at records when that result was filed and cannot hide an earlier inconsistent result; "
+                "equal second-precision timestamps satisfy prerequisite order"
+            ),
             "not_verified": ["external action outcomes", "authority or live revocation", "execution or release readiness"],
         },
     }

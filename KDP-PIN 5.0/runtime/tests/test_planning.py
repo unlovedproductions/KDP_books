@@ -94,9 +94,11 @@ class Fixture(unittest.TestCase):
         record["evidence"].append(ref)
         return name
 
-    def prior(self, cp, step_id, *, uncertain=False, when=None, receipt_overrides=None, disposition=None):
+    def prior(self, cp, step_id, *, uncertain=False, when=None, result_when=None, receipt_overrides=None,
+              disposition=None):
         when = when or (NOW if uncertain else EARLIER)
-        support = self.doc(cp, "local-step-result", EARLIER, step_id=step_id, summary="Recorded scoped result")
+        result_when = result_when or EARLIER
+        support = self.doc(cp, "local-step-result", result_when, step_id=step_id, summary="Recorded scoped result")
         disposition = disposition or {"independent-review": "passed", "human-release-approval": "approved"}.get(step_id)
         if disposition:
             support["disposition"] = disposition
@@ -448,6 +450,117 @@ class CheckpointTests(Fixture):
         result = self.review(cp, plan)
         self.assertIn("protected prior action outcome cannot be established", " ".join(result["blockers"]))
 
+    def test_later_receipt_cannot_hide_review_result_before_preparation(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:30:00Z", result_when="2026-09-10T09:00:00Z")
+        self.prior(cp, "human-release-approval", when="2026-09-10T10:45:00Z",
+                   result_when="2026-09-10T10:45:00Z")
+        self.authorization(cp, issued_at="2026-09-10T10:50:00Z")
+        result = self.review(cp, plan)
+        blockers = " ".join(result["blockers"])
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual((), result["eligible_candidates"])
+        self.assertIn("supporting-result chronology contradicts prerequisite prepare-listing", blockers)
+        self.assertIn("independent-review result observed_at 2026-09-10T09:00:00Z", blockers)
+        self.assertIn("prepare-listing result observed_at 2026-09-10T10:00:00Z", blockers)
+        self.assertIn("later receipt cannot hide", blockers)
+        self.assertIn("deferred", result["authorization_requirements"]["protected-release"]["assessment"])
+        self.assertIn("human-release-approval",
+                      result["waiting_on_prerequisites"]["protected-release"]["unresolved_prerequisites"])
+        self.assertFalse(result["execution_authorized"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_later_receipt_cannot_hide_decision_result_before_review(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:20:00Z", result_when="2026-09-10T10:20:00Z")
+        self.prior(cp, "human-release-approval", when="2026-09-10T10:45:00Z",
+                   result_when="2026-09-10T10:10:00Z")
+        self.authorization(cp, issued_at="2026-09-10T10:50:00Z")
+        result = self.review(cp, plan)
+        blockers = " ".join(result["blockers"])
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual((), result["eligible_candidates"])
+        self.assertIn("supporting-result chronology contradicts prerequisite independent-review", blockers)
+        self.assertIn("human-release-approval result observed_at 2026-09-10T10:10:00Z", blockers)
+        self.assertNotIn("protected-release", result["eligible_candidates"])
+
+    def test_correctly_ordered_supporting_results_keep_local_eligibility_only(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:15:00Z", result_when="2026-09-10T10:15:00Z")
+        self.prior(cp, "human-release-approval", when="2026-09-10T10:30:00Z",
+                   result_when="2026-09-10T10:30:00Z")
+        self.authorization(cp, issued_at="2026-09-10T10:40:00Z")
+        result = self.review(cp, plan)
+        self.assertEqual(ELIGIBLE, result["status"])
+        self.assertEqual(("protected-release",), result["eligible_candidates"])
+        self.assertEqual([], result["blockers"])
+        self.assertFalse(result["execution_authorized"])
+        self.assertFalse(result["publication_authorized"])
+        assertion = next(item for item in result["provenance"]["supplied_assertions"] if item["step_id"] == "independent-review")
+        self.assertEqual("2026-09-10T10:15:00Z", assertion["result_observed_at"])
+        self.assertEqual("2026-09-10T10:15:00Z", assertion["receipt_observed_at"])
+
+    def test_delayed_receipt_assesses_result_order_separately(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:45:00Z", result_when="2026-09-10T10:15:00Z")
+        result = self.review(cp, plan)
+        self.assertEqual("blocked", result["status"])
+        self.assertTrue(result["waiting_on_prerequisites"]["human-release-approval"]["human_decision_required"])
+        self.assertEqual((), result["eligible_candidates"])
+        assertion = next(item for item in result["provenance"]["supplied_assertions"] if item["step_id"] == "independent-review")
+        self.assertEqual("2026-09-10T10:15:00Z", assertion["result_observed_at"])
+        self.assertEqual("2026-09-10T10:45:00Z", assertion["receipt_observed_at"])
+
+    def test_delayed_reconciliation_cannot_hide_inconsistent_supporting_result(self):
+        plan = self.plan(recovery="uncertain-action", dependencies={"reader-demand": ["market-competition"]})
+        cp = self.checkpoint(plan)
+        self.last_known_good(cp)
+        self.prior(cp, "market-competition", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "reader-demand", uncertain=True, when=NOW, result_when="2026-09-10T09:30:00Z")
+        result = self.review(cp, plan)
+        blockers = " ".join(result["blockers"])
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual((), result["eligible_candidates"])
+        self.assertIn("supporting-result chronology contradicts prerequisite market-competition", blockers)
+        self.assertNotIn("reader-demand", result["eligible_candidates"])
+        self.assertFalse(result["execution_authorized"])
+
+    def test_equal_supporting_result_timestamps_satisfy_prerequisite_order(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when=EARLIER, result_when=EARLIER)
+        result = self.review(cp, plan)
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual([], [b for b in result["blockers"] if "chronology" in b])
+        self.assertTrue(result["waiting_on_prerequisites"]["human-release-approval"]["human_decision_required"])
+        self.assertEqual((), result["eligible_candidates"])
+
+    def test_authorization_cannot_rescue_rejected_supporting_result_chronology(self):
+        plan = self.listing_plan()
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:30:00Z", result_when="2026-09-10T09:00:00Z")
+        self.prior(cp, "human-release-approval", when="2026-09-10T10:45:00Z",
+                   result_when="2026-09-10T10:45:00Z")
+        self.authorization(cp, issued_at="2026-09-10T10:50:00Z", expires_at=FUTURE)
+        result = self.review(cp, plan)
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual((), result["eligible_candidates"])
+        self.assertIn("supporting-result chronology", " ".join(result["blockers"]))
+        self.assertIn("deferred", result["authorization_requirements"]["protected-release"]["assessment"])
+        self.assertNotIn("live authorization unverified",
+                         result["authorization_requirements"]["protected-release"]["assessment"])
+        self.assertFalse(result["publication_authorized"])
+
     def test_digest_mismatch_and_symlink_hardlink_and_traversal_are_confined(self):
         plan = self.plan()
         cp = self.checkpoint(plan)
@@ -519,6 +632,21 @@ class BoundaryAndCliTests(Fixture):
             self.assertEqual((3, "blocked"), (code, result["status"]))
         code, result = self.cli("plan", self.request | {"capability": "unspecified"})
         self.assertEqual((3, "blocked"), (code, result["status"]))
+
+    def test_cli_chronology_contradiction_is_blocked_with_exit_code_3(self):
+        plan = self.listing_plan()
+        request = self.request | {"capability": "listing-change-review", "parameters": self.listing_request()}
+        cp = self.checkpoint(plan)
+        self.prior(cp, "prepare-listing", when=EARLIER, result_when=EARLIER)
+        self.prior(cp, "independent-review", when="2026-09-10T10:30:00Z", result_when="2026-09-10T09:00:00Z")
+        with patch("runtime.planning_cli.review_checkpoint",
+                   side_effect=lambda checkpoint, planned, root: review_checkpoint(
+                       checkpoint, planned, root, clock=lambda: datetime.fromisoformat(NOW))):
+            code, result = self.cli("review-checkpoint", request, cp)
+        self.assertEqual((3, "blocked"), (code, result["status"]))
+        self.assertEqual([], result["eligible_candidates"])
+        self.assertIn("supporting-result chronology", " ".join(result["blockers"]))
+        self.assertFalse(result["publication_authorized"])
 
     def test_cli_invalid_and_unexpected_failures_are_distinct(self):
         code, result = self.cli("plan", self.request | {"specialist_capacity": 9})
