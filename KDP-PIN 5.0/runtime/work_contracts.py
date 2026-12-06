@@ -283,6 +283,43 @@ def ids_or_empty(values):
     return tuple(ident(item, "eligible_candidates") for item in array(values, "eligible_candidates"))
 
 
+def result_fingerprint_body(manifest):
+    """Canonical body for a result-manifest content fingerprint (excludes derived digests)."""
+    body = {
+        "kind": manifest["kind"],
+        "schema_version": manifest["schema_version"],
+        "packet_id": manifest["packet_id"],
+        "packet_content_fingerprint": manifest["packet_content_fingerprint"],
+        "domain_id": manifest["domain_id"],
+        "task_id": manifest["task_id"],
+        "plan_id": manifest["plan_id"],
+        "plan_revision": manifest["plan_revision"],
+        "checkpoint_id": manifest["checkpoint_id"],
+        "checkpoint_revision": manifest["checkpoint_revision"],
+        "step_id": manifest["step_id"],
+        "agent_id": manifest["agent_id"],
+        "result_status": manifest["result_status"],
+        "producer": manifest["producer"],
+        "output_artifacts": manifest["output_artifacts"],
+        "input_evidence_used": manifest["input_evidence_used"],
+        "missing_evidence": manifest["missing_evidence"],
+        "limitations": manifest["limitations"],
+        "unresolved_questions": manifest["unresolved_questions"],
+        "execution_authorized": manifest["execution_authorized"],
+        "publication_authorized": manifest["publication_authorized"],
+    }
+    if "blockers" in manifest:
+        body["blockers"] = manifest["blockers"]
+    if "validation_notes" in manifest:
+        body["validation_notes"] = manifest["validation_notes"]
+    return body
+
+
+def compute_result_fingerprint(manifest):
+    """Integrity digest over the meaningful result-manifest body; not a signature."""
+    return fingerprint(result_fingerprint_body(manifest))
+
+
 def parse_result_manifest(value):
     """Validate a result-manifest object (structure only; binding checks are separate)."""
     obj(value, "result manifest", REQUIRED_RESULT_MANIFEST_FIELDS, (

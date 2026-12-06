@@ -273,3 +273,36 @@ python3 -B -m runtime.work_cli --db "$db" validate-work-result \
 ### Work CLI exit codes
 
 Exit `0`: packet prepared, prompt rendered, or result structurally validated within stated scope. Exit `3`: well-formed request/result blocked by evidence, eligibility, missing/mismatched outputs, or a supplied blocked result (stdout JSON). Exit `2`: invalid caller input (stderr JSON). Exit `4`: missing/corrupt/incompatible operational state or storage failure (stderr JSON). Authority flags remain false.
+
+## Operator work-result decisions (increment 6)
+
+Increment 6 records an explicit local operator assessment of a specific increment-5 work result: `accept`, `reject`, or `request-changes`. It does **not** authenticate the reviewer, execute another step, update a checkpoint, satisfy a workflow prerequisite, create action-outcome or reconciliation receipts, grant publication authority, or launch agents/models.
+
+Acceptance means only that a named local operator asserts the exact result is satisfactory for the stated work-product scope. It is separate from structural validation. Structural validation still means bindings and referenced bytes passed local checks only. A matching hash proves matching bytes, not truthful conclusions.
+
+```sh
+decisions="$(mktemp -d)"   # operator-selected; keep distinct from evidence and outputs
+python3 -B -m runtime.work_cli --db "$db" record-work-decision \
+  --decision-request "$work/decision-request.json" \
+  --packet "$work/packet.json" --result "$work/result.json" \
+  --evidence-root "$work" --output-root "$out" --decision-dir "$decisions"
+python3 -B -m runtime.work_cli --db "$db" show-work-decision \
+  --decision-dir "$decisions" --decision-id decision-accept-1
+python3 -B -m runtime.work_cli --db "$db" review-work-decision \
+  --decision-dir "$decisions" --decision-id decision-accept-1 \
+  --packet "$work/packet.json" --result "$work/result.json" \
+  --evidence-root "$work" --output-root "$out"
+```
+
+The operational store is opened read-only. Packet bindings supply exact plan/checkpoint revisions; omission never selects latest. Decision files are operator-managed JSON under `--decision-dir` only. The store schema is unchanged.
+
+### Decision request and record
+
+- Request `kind: operator-work-decision-request`, `schema_version: 1`. Requires exact packet/result fingerprints, plan/checkpoint identities and positive-integer revisions, step/agent identities, an explicit decision, a reviewer label marked `supplied-operator-assertion`, reviewer-asserted `reviewed_at`, nonblank rationale, exact acknowledgment of the result’s missing-evidence/limitations/unresolved-questions (with a disclosures fingerprint), and false authority flags. Missing decision does not default to accept. `request-changes` requires a nonempty `requested_changes` list.
+- `reviewed_at` is a caller assertion. It must not be in the future relative to the injected/local clock and must fall within the local 24-hour policy window. The runtime also records `recorded_at` when it validated and saved the decision. Neither timestamp is authenticated real-world execution time.
+- Acceptance re-runs fresh `validate_work_result` against current input/output files and requires a produced, structurally validated result. Prior structurally-validated reports cannot bypass that check. Reject and request-changes may preserve a correctly bound blocked assessment without describing the result as accepted.
+- Record `kind: operator-work-decision-record`, `schema_version: 1`. Immutable local JSON with the validated request, bindings, checked outputs, fresh validation provenance, limitations/unresolved issues, `recorded_at`, content fingerprint, and explicit false advancement/authority statements. First valid write creates one record; identical semantic request retry is idempotent without rewriting timestamps/bytes; same identity with different content conflicts without overwrite. Failed validation creates no record.
+
+### Decision CLI exit codes
+
+Exit `0`: decision recorded or identical existing decision returned; historical show; fresh review reports `applicable` or `non-acceptance-preserved`. Exit `3`: acceptance blocked by fresh validation; decision-identity conflict; fresh review reports `stale` or `invalid` (stdout/stderr JSON as documented per path). Exit `2`: invalid request/bindings. Exit `4`: decision-directory or storage failure. Success never means publication approval or workflow completion. Supersession/revocation arbitration is out of scope; retrieval returns the exact requested decision ID only.

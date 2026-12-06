@@ -1,4 +1,4 @@
-"""JSON/text CLI for operator-controlled Cursor work packets and result intake.
+"""JSON/text CLI for operator-controlled Cursor work packets, result intake, and decisions.
 
 Does not launch Cursor, call models, contact external services, schedule work,
 publish, resume tasks, or mutate the operational store or evidence files.
@@ -22,6 +22,10 @@ from .store import (
     StoreError, open_store,
 )
 from .work_bridge import WorkBlocked, prepare_work_packet, render_cursor_prompt, validate_work_result
+from .work_decisions import (
+    DecisionConflict, DecisionPersistenceError, record_work_decision, review_work_decision,
+    show_work_decision,
+)
 
 RECIPES = {KDP_DOMAIN: KDP_RECIPES, "research_sample": SAMPLE_RECIPES}
 
@@ -60,8 +64,9 @@ def _parse_positive_int(raw, field):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=(
-            "Prepare a Cursor work packet, render a copyable prompt, or validate a "
-            "supplied result manifest; never launches Cursor or advances workflows"
+            "Prepare a Cursor work packet, render a copyable prompt, validate a "
+            "supplied result, or record/show/review an operator decision; never "
+            "launches Cursor or advances workflows"
         ),
     )
     parser.add_argument("--db", type=Path, required=True, help="Explicit local operational-store path")
@@ -106,6 +111,40 @@ def main(argv=None):
     validate.add_argument("--evidence-root", type=Path, required=True, help="Authorized input-evidence root")
     validate.add_argument("--output-root", type=Path, required=True, help="Authorized output root")
 
+    record = actions.add_parser(
+        "record-work-decision",
+        help="Record an explicit operator accept/reject/request-changes decision",
+    )
+    record.add_argument("--decision-request", type=Path, required=True)
+    record.add_argument("--packet", type=Path, required=True)
+    record.add_argument("--result", type=Path, required=True)
+    record.add_argument("--evidence-root", type=Path, required=True)
+    record.add_argument("--output-root", type=Path, required=True)
+    record.add_argument(
+        "--decision-dir",
+        type=Path,
+        required=True,
+        help="Explicit operator-selected decision directory (distinct from evidence/outputs)",
+    )
+
+    show = actions.add_parser(
+        "show-work-decision",
+        help="Read-only retrieval of a saved decision (does not claim current applicability)",
+    )
+    show.add_argument("--decision-dir", type=Path, required=True)
+    show.add_argument("--decision-id", required=True)
+
+    review = actions.add_parser(
+        "review-work-decision",
+        help="Fresh applicability review of a saved decision against current evidence",
+    )
+    review.add_argument("--decision-dir", type=Path, required=True)
+    review.add_argument("--decision-id", required=True)
+    review.add_argument("--packet", type=Path, required=True)
+    review.add_argument("--result", type=Path, required=True)
+    review.add_argument("--evidence-root", type=Path, required=True)
+    review.add_argument("--output-root", type=Path, required=True)
+
     args = parser.parse_args(argv)
     try:
         if args.action == "prepare-work-packet":
@@ -132,18 +171,62 @@ def main(argv=None):
                 return _emit_text(result["prompt"], 0)
             return _emit(result, 0)
 
-        packet = load_json(args.packet, "work packet")
-        result_manifest = load_json(args.result, "result manifest")
-        with open_store(args.db, readonly=True) as connection:
-            result = validate_work_result(
-                connection,
-                packet=packet,
-                result_manifest=result_manifest,
-                recipes=RECIPES,
-                evidence_root=args.evidence_root,
-                output_root=args.output_root,
+        if args.action == "validate-work-result":
+            packet = load_json(args.packet, "work packet")
+            result_manifest = load_json(args.result, "result manifest")
+            with open_store(args.db, readonly=True) as connection:
+                result = validate_work_result(
+                    connection,
+                    packet=packet,
+                    result_manifest=result_manifest,
+                    recipes=RECIPES,
+                    evidence_root=args.evidence_root,
+                    output_root=args.output_root,
+                )
+            return _emit(result, 0)
+
+        if args.action == "show-work-decision":
+            result = show_work_decision(
+                decision_dir=args.decision_dir,
+                decision_id=args.decision_id,
             )
-        return _emit(result, 0)
+            return _emit(result, 0)
+
+        if args.action == "record-work-decision":
+            request = load_json(args.decision_request, "operator decision request")
+            packet = load_json(args.packet, "work packet")
+            result_manifest = load_json(args.result, "result manifest")
+            with open_store(args.db, readonly=True) as connection:
+                result = record_work_decision(
+                    connection,
+                    request=request,
+                    packet=packet,
+                    result_manifest=result_manifest,
+                    recipes=RECIPES,
+                    evidence_root=args.evidence_root,
+                    output_root=args.output_root,
+                    decision_dir=args.decision_dir,
+                )
+            return _emit(result, 0)
+
+        if args.action == "review-work-decision":
+            packet = load_json(args.packet, "work packet")
+            result_manifest = load_json(args.result, "result manifest")
+            with open_store(args.db, readonly=True) as connection:
+                result = review_work_decision(
+                    connection,
+                    decision_dir=args.decision_dir,
+                    decision_id=args.decision_id,
+                    packet=packet,
+                    result_manifest=result_manifest,
+                    recipes=RECIPES,
+                    evidence_root=args.evidence_root,
+                    output_root=args.output_root,
+                )
+            code = 0 if result["status"] in ("applicable", "non-acceptance-preserved") else 3
+            return _emit(result, code)
+
+        return _fail("invalid-input", f"unsupported action {args.action}", 2)
     except WorkBlocked as error:
         report = error.report or {
             "status": "blocked",
@@ -151,6 +234,10 @@ def main(argv=None):
             **NO_AUTHORITY,
         }
         return _emit(report, 3)
+    except DecisionConflict as error:
+        return _fail("decision-conflict", str(error), 3)
+    except DecisionPersistenceError as error:
+        return _fail("storage-failure", str(error), 4)
     except (ContractError, ManifestError, PlanningBlocked) as error:
         return _fail("invalid-input", str(error), 2)
     except StoreConflict as error:
