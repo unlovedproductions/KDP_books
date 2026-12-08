@@ -1,9 +1,10 @@
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta
+import hashlib
 
 from .contracts import (
-    ArtifactRef, ContractError, EvidenceRef, EvidenceRoot, NO_AUTHORITY, Scope, array,
-    choices, decode, ident, ids, keyed, obj, refs, text, timestamp, utc_now,
+    ArtifactRef, ContractError, EvidenceRef, EvidenceRoot, MAX_JSON, NO_AUTHORITY, Scope,
+    array, choices, decode, ident, ids, keyed, obj, refs, text, timestamp, utc_now,
 )
 from .identities import ManifestError
 from .plan import configuration_fingerprint, dependency_waves
@@ -224,13 +225,88 @@ def _receipt(data, kind, checkpoint, now, fields):
     return observed
 
 
-def _checked_evidence(checkpoint, evidence_root, receipt_ids, blockers):
+class ProposedEvidenceOverlay:
+    """Canonical in-memory bytes for newly proposed evidence references only.
+
+    Used exclusively by accepted-result checkpoint proposal preview. Ordinary
+    production checkpoint review must not construct or fall back to an overlay.
+    Overlay entries never shadow existing disk evidence identities or paths.
+    """
+
+    def __init__(self, entries):
+        self._by_id = {}
+        self._paths = {}
+        for ref, content in entries:
+            if not isinstance(ref, EvidenceRef) or type(ref) is not EvidenceRef:
+                raise ContractError("proposal overlay accepts only EvidenceRef entries")
+            if not isinstance(content, (bytes, bytearray)):
+                raise ContractError(f"overlay content for {ref.id} must be raw bytes")
+            content = bytes(content)
+            if len(content) > MAX_JSON:
+                raise ContractError(f"overlay content for {ref.id} exceeds the {MAX_JSON}-byte JSON limit")
+            digest = hashlib.sha256(content).hexdigest()
+            if digest != ref.sha256:
+                raise ContractError(
+                    f"overlay digest for {ref.id} does not match independently calculated content digest"
+                )
+            if ref.id in self._by_id:
+                raise ContractError(f"proposal overlay contains duplicate evidence id {ref.id}")
+            if ref.path in self._paths:
+                raise ContractError(f"proposal overlay contains duplicate evidence path {ref.path}")
+            self._by_id[ref.id] = (ref, content)
+            self._paths[ref.path] = ref.id
+
+    def __contains__(self, ref_id):
+        return ref_id in self._by_id
+
+    @property
+    def ids(self):
+        return frozenset(self._by_id)
+
+    def reject_collisions(self, existing_refs):
+        existing_ids = {ref.id for ref in existing_refs}
+        existing_paths = {ref.path for ref in existing_refs}
+        for ref_id, (ref, _content) in self._by_id.items():
+            if ref_id in existing_ids:
+                raise ContractError(
+                    f"proposal overlay must not collide with existing evidence id {ref_id}"
+                )
+            if ref.path in existing_paths:
+                raise ContractError(
+                    f"proposal overlay must not collide with existing evidence path {ref.path}"
+                )
+
+    def check(self, ref, *, capture=False):
+        entry = self._by_id.get(ref.id)
+        if entry is None:
+            raise ContractError(f"proposal overlay does not declare evidence {ref.id}")
+        expected, content = entry
+        if ref.path != expected.path or ref.sha256 != expected.sha256:
+            raise ContractError(
+                f"{ref.id} ({ref.path}): overlay reference does not match declared proposal bytes"
+            )
+        if capture:
+            return content
+        return b""
+
+
+def _checked_evidence(checkpoint, evidence_root, receipt_ids, blockers, *, evidence_overlay=None):
     checked, receipts, supporting = [], {}, {}
     receipt_refs = tuple(ref for ref in checkpoint.evidence if ref.id in receipt_ids)
     reserved_digests = {ref.sha256 for ref in (*receipt_refs, *checkpoint.artifacts)}
+    overlay = evidence_overlay
 
     def check(root, kind, ref, capture):
         try:
+            if overlay is not None and ref.id in overlay:
+                content = overlay.check(ref, capture=capture)
+                checked.append({
+                    "kind": kind, **asdict(ref), "check": "proposal-overlay-sha256-match",
+                    "evidence_source": "unmaterialized-proposal-overlay",
+                })
+                if capture:
+                    return decode(content, f"evidence {ref.id}")
+                return None
             content = root.check(ref, capture=capture)
             checked.append({"kind": kind, **asdict(ref), "check": "local-sha256-match"})
             if capture:
@@ -258,8 +334,12 @@ def _checked_evidence(checkpoint, evidence_root, receipt_ids, blockers):
     return checked, receipts, supporting
 
 
-def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
-    """Assess local eligibility only. Receipts and supplied authorization are not live authority."""
+def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now, evidence_overlay=None):
+    """Assess local eligibility only. Receipts and supplied authorization are not live authority.
+
+    evidence_overlay is optional and intended only for proposal preview of unmaterialized
+    evidence. Ordinary callers must omit it; missing files then remain hard blockers.
+    """
     now = clock()
     binding_errors = _scope_errors(checkpoint.scope, plan.scope) + _reference_errors(checkpoint.artifacts, checkpoint.evidence, plan)
     blockers = list(checkpoint.blockers) + binding_errors
@@ -289,7 +369,9 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
     receipt_ids.add(checkpoint.last_known_good)
     checked, receipts, supporting = [], {}, {}
     if not binding_errors:
-        checked, receipts, supporting = _checked_evidence(checkpoint, evidence_root, receipt_ids - {None}, blockers)
+        checked, receipts, supporting = _checked_evidence(
+            checkpoint, evidence_root, receipt_ids - {None}, blockers, evidence_overlay=evidence_overlay,
+        )
     assertions = []
 
     def receipt(ref, kind, fields):
@@ -431,20 +513,32 @@ def review_checkpoint(checkpoint, plan, evidence_root, *, clock=utc_now):
     if not frontier and not blockers:
         blockers.append("no pending step is eligible: prerequisites or a human decision remain, or no action is pending")
     candidates = dependency_waves(tuple(frontier), plan.specialist_capacity)[0] if frontier and not blockers else ()
+    provenance = {
+        "locally_checked": checked, "supplied_assertions": assertions,
+        "prerequisite_outcome_records": sorted(usable_outcomes),
+        "freshness": "24 hours for checkpoint and receipts, with separate authorization expiry",
+        "chronology": (
+            "prerequisite order uses each supporting local-step-result observed_at; "
+            "receipt observed_at records when that result was filed and cannot hide an earlier inconsistent result; "
+            "equal second-precision timestamps satisfy prerequisite order"
+        ),
+        "not_verified": ["external action outcomes", "authority or live revocation", "execution or release readiness"],
+    }
+    if evidence_overlay is not None:
+        provenance["evidence_overlay"] = {
+            "preview": True,
+            "unmaterialized_evidence": True,
+            "overlay_ids": sorted(evidence_overlay.ids),
+            "note": (
+                "Declared proposal references resolved from canonical in-memory bytes only; "
+                "this is not validation of materialized files and must not be treated as a "
+                "production checkpoint review"
+            ),
+        }
     return {
         "status": "blocked" if blockers else ELIGIBLE, "checkpoint_id": checkpoint.checkpoint_id, "schema_version": 1,
         "scope": asdict(checkpoint.scope), "blockers": blockers, "eligible_candidates": candidates,
         "candidate_prerequisites": {step_id: steps[step_id].depends_on for step_id in candidates},
         "waiting_on_prerequisites": waiting, "authorization_requirements": requirements, **NO_AUTHORITY,
-        "provenance": {
-            "locally_checked": checked, "supplied_assertions": assertions,
-            "prerequisite_outcome_records": sorted(usable_outcomes),
-            "freshness": "24 hours for checkpoint and receipts, with separate authorization expiry",
-            "chronology": (
-                "prerequisite order uses each supporting local-step-result observed_at; "
-                "receipt observed_at records when that result was filed and cannot hide an earlier inconsistent result; "
-                "equal second-precision timestamps satisfy prerequisite order"
-            ),
-            "not_verified": ["external action outcomes", "authority or live revocation", "execution or release readiness"],
-        },
+        "provenance": provenance,
     }

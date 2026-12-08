@@ -22,6 +22,7 @@ from .store import (
     StoreError, open_store,
 )
 from .work_bridge import WorkBlocked, prepare_work_packet, render_cursor_prompt, validate_work_result
+from .work_checkpoint_proposal import propose_work_checkpoint
 from .work_decisions import (
     DecisionConflict, DecisionPersistenceError, record_work_decision, review_work_decision,
     show_work_decision,
@@ -65,8 +66,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description=(
             "Prepare a Cursor work packet, render a copyable prompt, validate a "
-            "supplied result, or record/show/review an operator decision; never "
-            "launches Cursor or advances workflows"
+            "supplied result, record/show/review an operator decision, or propose a "
+            "read-only accepted-result checkpoint; never launches Cursor or advances workflows"
         ),
     )
     parser.add_argument("--db", type=Path, required=True, help="Explicit local operational-store path")
@@ -144,6 +145,25 @@ def main(argv=None):
     review.add_argument("--result", type=Path, required=True)
     review.add_argument("--evidence-root", type=Path, required=True)
     review.add_argument("--output-root", type=Path, required=True)
+
+    propose = actions.add_parser(
+        "propose-work-checkpoint",
+        help=(
+            "Read-only proposal to record one accepted local result in a later checkpoint "
+            "revision; writes nothing and does not apply"
+        ),
+    )
+    propose.add_argument("--proposal-request", type=Path, required=True)
+    propose.add_argument("--packet", type=Path, required=True)
+    propose.add_argument("--result", type=Path, required=True)
+    propose.add_argument("--evidence-root", type=Path, required=True)
+    propose.add_argument("--output-root", type=Path, required=True)
+    propose.add_argument(
+        "--decision-dir",
+        type=Path,
+        required=True,
+        help="Explicit operator-selected decision directory (distinct from evidence/outputs)",
+    )
 
     args = parser.parse_args(argv)
     try:
@@ -226,6 +246,24 @@ def main(argv=None):
                     output_root=args.output_root,
                 )
             code = 0 if result["status"] in ("applicable", "non-acceptance-preserved") else 3
+            return _emit(result, code)
+
+        if args.action == "propose-work-checkpoint":
+            proposal_request = load_json(args.proposal_request, "checkpoint proposal request")
+            packet = load_json(args.packet, "work packet")
+            result_manifest = load_json(args.result, "result manifest")
+            with open_store(args.db, readonly=True) as connection:
+                result = propose_work_checkpoint(
+                    connection,
+                    request=proposal_request,
+                    packet=packet,
+                    result_manifest=result_manifest,
+                    recipes=RECIPES,
+                    evidence_root=args.evidence_root,
+                    output_root=args.output_root,
+                    decision_dir=args.decision_dir,
+                )
+            code = 0 if result.get("ready_to_apply") else 3
             return _emit(result, code)
 
         return _fail("invalid-input", f"unsupported action {args.action}", 2)

@@ -324,3 +324,67 @@ These paths stay separate:
 ### Decision CLI exit codes
 
 Exit `0`: new decision recorded with `cleanup_status: complete`; identical historical decision returned with complete/reconciled cleanup; historical show; fresh review reports `applicable` or `non-acceptance-preserved`. Exit `5`: a decision was created or an identical historical decision was verified, but `cleanup_status` is `pending` or `blocked` (stdout JSON; stderr empty). Exit `3`: new acceptance blocked by fresh validation (stdout); decision-identity conflict (stderr); fresh review reports `stale` or `invalid` (stdout). Exit `2`: invalid request/bindings (stderr). Exit `4`: decision-directory or storage failure (stderr). Exit `5` means the immutable decision exists; it is not a claim that no decision was saved. Success never means publication approval or workflow completion. Supersession/revocation arbitration is out of scope; retrieval returns the exact requested decision ID only.
+
+## Accepted-result checkpoint proposals (increment 7)
+
+Increment 7 builds a **read-only proposal** for recording one accepted local work result in a subsequent checkpoint revision. It does **not** write evidence files, save a checkpoint, move a latest pointer, alter a decision, execute work, or apply the proposal. Persisting/applying a proposal is a later increment. A successful preview reserves nothing; a future apply must revalidate freshness and expected revision.
+
+```sh
+python3 -B -m runtime.work_cli --db "$db" propose-work-checkpoint \
+  --proposal-request "$work/proposal-request.json" \
+  --packet "$work/packet.json" --result "$work/result.json" \
+  --evidence-root "$work" --output-root "$out" --decision-dir "$decisions"
+```
+
+The operational store is opened read-only. Shell redirection of stdout is an explicit operator action; the command itself writes nothing.
+
+### Proposal request contract
+
+Request `kind: accepted-result-checkpoint-proposal-request`, `schema_version: 1`. Unknown fields, invalid types, duplicate identities, ambiguous references, and non-positive or non-integer revisions (including booleans and integral-looking floats) are rejected.
+
+Required bindings include exact domain, task, plan ID/revision, checkpoint ID/base revision, packet fingerprint, result-manifest fingerprint, saved decision content fingerprint, selected step/agent, and checked output identities (`id`/`path`/`sha256`/`revision` only). Metadata includes `intended_next_checkpoint_revision` and `expected_previous_revision` (must equal the selected base revision and latest pointer); neither is a stored revision yet.
+
+`result_observation` requires `assertion_kind: supplied-operator-assertion`, an explicit `asserted_at`, and a nonblank `summary`. That observation is an operator assertion. It is not authenticated execution time and is not invented from packet creation, acceptance time, filesystem mtime, or report prose.
+
+### Timestamp meanings and ordering
+
+| Field | Meaning |
+|-------|---------|
+| `result_observation.asserted_at` | Operator-asserted observation of the documented local result |
+| `proposed_receipt_observed_at` | Proposed filing time for the `local-action-outcome` receipt |
+| `candidate_captured_at` | Newly proposed checkpoint snapshot time; does **not** refresh original evidence timestamps |
+| `evaluated_at` | Volatile local evaluation time for this preview; excluded from the stable proposal fingerprint |
+
+Ordering (equal second-precision timestamps satisfy the relation):
+`result_observation.asserted_at` ≤ acceptance `reviewed_at` / `recorded_at` constraints, and
+`result_observation.asserted_at` ≤ `proposed_receipt_observed_at` ≤ `candidate_captured_at`.
+A later receipt cannot conceal a result that predates its prerequisite chronology rules.
+
+### What the proposal returns
+
+- Proposed `local-step-result` and `local-action-outcome` JSON bodies plus evidence references (paths/digests). Receipt schemas stay narrow; richer decision/output provenance remains in the proposal envelope.
+- A candidate checkpoint that moves **only** the selected pending step into confirmed actions, preserves the exact planned artifact set, preserves unrelated action states/authorizations/blockers/uncertainty/last-known-good, and adds only the new proposed evidence references.
+- A fresh candidate assessment using the existing `review_checkpoint` rules against an explicit in-memory evidence overlay for the proposed files only. Marked `preview` / `unmaterialized_evidence`. This is **not** validation of materialized files. Ordinary production checkpoint review continues to reject missing files; there is no implicit overlay fallback.
+- `ready_to_apply: true` only when the proposed transition itself is sound. A well-formed but blocked candidate is never advertised as ready to apply.
+- Deterministic `proposal_fingerprint` over meaningful content. Applicability is recomputed on every request; identical previews do not create false evidence of a new action.
+
+### Evidence overlay limitations
+
+- Overlay resolves only the precisely declared new proposal references from canonical in-memory bytes with independently calculated digests.
+- All other references go through the existing confined disk `EvidenceRoot` reader.
+- Overlay rejects collisions with existing evidence identities/paths and never shadows existing evidence.
+- Caller paths are never interpreted as trusted generated files.
+- Base checkpoint must be the current latest revision when creating a new proposal; a superseded base returns a conflict. The exact requested revision is still validated. Historical read/retry semantics elsewhere are unchanged.
+
+### Synthetic worked example
+
+After a fixture accept decision for `market-competition` bound to checkpoint revision `1`:
+
+1. Build a proposal request naming that decision, exact packet/result fingerprints, `checkpoint_revision: 1`, `expected_previous_revision: 1`, `intended_next_checkpoint_revision: 2`, operator-asserted result observation/summary, and distinct proposed evidence paths under `proposed/`.
+2. Run `propose-work-checkpoint`. Stdout JSON has `status: proposed`, `ready_to_apply: true`, candidate pending actions without `market-competition`, and a preview assessment where that step is no longer eligible.
+3. Confirm the store bytes, latest pointer, decision file, and evidence root are unchanged.
+4. Tests may materialize the exact proposed evidence bytes into a temporary fixture root and run ordinary `review_checkpoint` without an overlay to prove schema compatibility. That helper is test-only and is not a production write path.
+
+### Proposal CLI exit codes
+
+Exit `0`: proposal constructed with `ready_to_apply: true` (stdout JSON). Exit `3`: well-formed refusal/blocked proposal or superseded/conflict path surfaced as a blocked report (stdout) or conflict (stderr). Exit `2`: invalid request/bindings (stderr). Exit `4`: missing/corrupt store or decision-directory failure (stderr). Success never means the checkpoint was saved, evidence was written, or publication/spending was authorized.
