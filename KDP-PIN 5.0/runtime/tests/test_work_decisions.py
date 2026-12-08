@@ -1,4 +1,4 @@
-"""Regression coverage for operator work-result decisions (increment 6).
+"""Regression coverage for operator work-result decisions (increment 6 / 6.1).
 
 Fixture reviewer labels are test assertions, not real owner decisions.
 """
@@ -6,6 +6,7 @@ Fixture reviewer labels are test assertions, not real owner decisions.
 from copy import deepcopy
 from datetime import datetime, timedelta
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -446,6 +447,462 @@ class IntegrationBoundaryTests(DecisionFixture):
                 )
         self.assertEqual(3, code)
         self.assertEqual("stale", reviewed["status"])
+
+
+class HistoricalIdempotencyRepairTests(DecisionFixture):
+    """Increment 6.1 defect A: identical save retries must not depend on evidence freshness."""
+
+    def test_identical_retry_after_output_change_returns_historical(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-hist-retry-output")
+        first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        before = path.read_bytes()
+        recorded_at = first["decision"]["recorded_at"]
+        (out / ref["path"]).write_bytes(b"# Changed after historical acceptance\n")
+        second = self.record(request, packet, manifest, out)
+        self.assertEqual("unchanged", second["persistence"])
+        self.assertEqual("historical-existing", second["decision_origin"])
+        self.assertFalse(second["newly_granted_acceptance"])
+        self.assertFalse(second["current_applicability_claimed"])
+        self.assertEqual(before, path.read_bytes())
+        self.assertEqual(recorded_at, second["decision"]["recorded_at"])
+
+    def test_identical_retry_after_25_hours_returns_historical(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-hist-retry-age")
+        first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        before = path.read_bytes()
+        later = datetime.fromisoformat(NOW) + timedelta(hours=25)
+        second = self.record(request, packet, manifest, out, clock=lambda: later)
+        self.assertEqual("unchanged", second["persistence"])
+        self.assertEqual("historical-existing", second["decision_origin"])
+        self.assertEqual(before, path.read_bytes())
+        self.assertEqual(first["decision"]["recorded_at"], second["decision"]["recorded_at"])
+
+    def test_fresh_review_reports_stale_separately_after_historical_retry(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-hist-fresh-sep")
+        first = self.record(request, packet, manifest, out)
+        before = Path(first["decision_path"]).read_bytes()
+        (out / ref["path"]).write_bytes(b"# Stale for separate fresh review\n")
+        recovered = self.record(request, packet, manifest, out)
+        self.assertEqual("historical-existing", recovered["decision_origin"])
+        reviewed = self.review("decision-hist-fresh-sep", packet, manifest, out)
+        self.assertEqual("stale", reviewed["status"])
+        self.assertEqual(before, Path(first["decision_path"]).read_bytes())
+
+    def test_new_acceptance_with_stale_evidence_still_blocked(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-new-stale")
+        (out / ref["path"]).write_bytes(b"# Never accepted\n")
+        with self.assertRaises(WorkBlocked):
+            self.record(request, packet, manifest, out)
+        self.assertEqual([], list(self.decision_dir().glob("decision-new-stale.json")))
+
+    def test_new_acceptance_with_expired_review_timestamp_invalid(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-new-expired")
+        stale_clock = datetime.fromisoformat(NOW) + timedelta(hours=25)
+        with self.assertRaisesRegex(ContractError, "24-hour review-time policy"):
+            self.record(request, packet, manifest, out, clock=lambda: stale_clock)
+
+    def test_conflict_wins_over_stale_evidence(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-conflict-stale")
+        first = self.record(request, packet, manifest, out)
+        original = Path(first["decision_path"]).read_bytes()
+        (out / ref["path"]).write_bytes(b"# Stale during conflict\n")
+        conflict = deepcopy(request)
+        conflict["rationale"] = "Different rationale under the same decision identity."
+        with self.assertRaises(DecisionConflict):
+            self.record(conflict, packet, manifest, out)
+        self.assertEqual(original, Path(first["decision_path"]).read_bytes())
+
+    def test_altered_bindings_cannot_use_historical_retry(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-bind-guard")
+        first = self.record(request, packet, manifest, out)
+        original = Path(first["decision_path"]).read_bytes()
+        altered = deepcopy(request)
+        altered["result_manifest_fingerprint"] = "a" * 64
+        with self.assertRaisesRegex((ContractError, DecisionConflict), "result_manifest_fingerprint|different decision"):
+            self.record(altered, packet, manifest, out)
+        self.assertEqual(original, Path(first["decision_path"]).read_bytes())
+
+
+class CleanupReconciliationRepairTests(DecisionFixture):
+    """Increment 6.1 defect B: cleanup-pending records must be safely retriable."""
+
+    def fail_decision_cleanup(self):
+        unlink = Path.unlink
+
+        def fail_pending(path, *args, **kwargs):
+            if path.name.startswith(".decision-") and path.suffix == ".tmp":
+                raise OSError("simulated temporary cleanup failure")
+            return unlink(path, *args, **kwargs)
+
+        return patch.object(Path, "unlink", new=fail_pending)
+
+    def test_cleanup_failure_then_identical_retry_reconciles(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cleanup-1")
+        decision_dir = self.decision_dir()
+        with self.fail_decision_cleanup():
+            first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        original, original_stat = path.read_bytes(), path.stat()
+        pending, = set(decision_dir.iterdir()) - {path}
+        self.assertEqual("recorded", first["status"])
+        self.assertEqual("created", first["persistence"])
+        self.assertEqual("pending", first["cleanup_status"])
+        self.assertIn("simulated temporary cleanup failure", first["cleanup_warning"])
+        self.assertTrue(pending.samefile(path))
+        self.assertEqual(original_stat.st_nlink, 2)
+
+        retry = self.record(request, packet, manifest, out)
+        self.assertEqual("unchanged", retry["persistence"])
+        self.assertEqual("reconciled", retry["cleanup_status"])
+        self.assertEqual("historical-existing", retry["decision_origin"])
+        self.assertEqual(list(decision_dir.iterdir()), [path])
+        self.assertEqual(path.stat().st_nlink, 1)
+        self.assertTrue(os.path.samestat(path.stat(), original_stat))
+        self.assertEqual(path.stat().st_mtime_ns, original_stat.st_mtime_ns)
+        self.assertEqual(path.read_bytes(), original)
+        again = self.record(request, packet, manifest, out)
+        self.assertEqual(("unchanged", "complete"), (again["persistence"], again["cleanup_status"]))
+
+    def test_repeated_cleanup_failure_remains_explicit(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cleanup-repeat")
+        decision_dir = self.decision_dir()
+        with self.fail_decision_cleanup():
+            first = self.record(request, packet, manifest, out)
+            path = Path(first["decision_path"])
+            original, original_stat = path.read_bytes(), path.stat()
+            entries = set(decision_dir.iterdir())
+            repeated = self.record(request, packet, manifest, out)
+        self.assertEqual("pending", repeated["cleanup_status"])
+        self.assertIn("simulated temporary cleanup failure", repeated["cleanup_warning"])
+        self.assertEqual(set(decision_dir.iterdir()), entries)
+        self.assertEqual(path.stat().st_nlink, 2)
+        self.assertTrue(os.path.samestat(path.stat(), original_stat))
+        self.assertEqual(path.stat().st_mtime_ns, original_stat.st_mtime_ns)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_arbitrary_extra_links_and_misleading_names_do_not_delete(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cleanup-extra")
+        decision_dir = self.decision_dir()
+        with self.fail_decision_cleanup():
+            first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        pending, = set(decision_dir.iterdir()) - {path}
+        original = path.read_bytes()
+        unrelated = decision_dir / "unrelated.json"
+        os.link(path, unrelated)
+        retry = self.record(request, packet, manifest, out)
+        self.assertEqual("blocked", retry["cleanup_status"])
+        self.assertIn("hard links", retry["cleanup_warning"])
+        self.assertEqual(set(decision_dir.iterdir()), {path, pending, unrelated})
+        for entry in (path, pending, unrelated):
+            self.assertEqual(entry.read_bytes(), original)
+
+        unrelated.unlink()
+        pending.unlink()
+        misleading = decision_dir / ".decision-not-the-receipt.tmp"
+        os.link(path, misleading)
+        blocked = self.record(request, packet, manifest, out)
+        self.assertEqual("blocked", blocked["cleanup_status"])
+        self.assertTrue(misleading.exists())
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_replaced_temp_and_symlink_remain_untouched(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cleanup-replace")
+        decision_dir = self.decision_dir()
+        with self.fail_decision_cleanup():
+            first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        pending, = set(decision_dir.iterdir()) - {path}
+        original = path.read_bytes()
+        moved = decision_dir / "moved-aside.json"
+        pending.rename(moved)
+        fake = decision_dir / pending.name
+        fake.write_bytes(b"not the decision record")
+        before = fake.lstat()
+        retry = self.record(request, packet, manifest, out)
+        self.assertEqual("blocked", retry["cleanup_status"])
+        self.assertTrue(os.path.samestat(fake.lstat(), before))
+        self.assertEqual(fake.read_bytes(), b"not the decision record")
+        self.assertEqual(moved.read_bytes(), original)
+        fake.unlink()
+        moved.rename(pending)
+        receipt = json.loads(original)["_decision_persistence"]
+        # Replace the residual hard link with a symlink at the receipt name. The final
+        # record becomes single-link again; cleanup must not delete the symlink.
+        pending.unlink()
+        link = decision_dir / receipt["temporary_name"]
+        link.symlink_to(path)
+        retry_symlink = self.record(request, packet, manifest, out)
+        self.assertEqual("complete", retry_symlink["cleanup_status"])
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(path.stat().st_nlink, 1)
+
+        # When a two-link residual still exists and the receipt name is a symlink, block.
+        extra = decision_dir / "extra-link.json"
+        os.link(path, extra)
+        blocked = self.record(request, packet, manifest, out)
+        self.assertEqual("blocked", blocked["cleanup_status"])
+        self.assertTrue(link.is_symlink())
+        self.assertTrue(extra.exists())
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_conflicting_request_does_not_remove_cleanup_evidence(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cleanup-conflict")
+        decision_dir = self.decision_dir()
+        with self.fail_decision_cleanup():
+            first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        pending, = set(decision_dir.iterdir()) - {path}
+        decoy = decision_dir / ".decision-unrelated.tmp"
+        decoy.write_bytes(b"untouched")
+        original, original_stat = path.read_bytes(), path.stat()
+        conflict = deepcopy(request)
+        conflict["rationale"] = "Conflict must preserve cleanup evidence."
+        with self.assertRaises((DecisionConflict, DecisionPersistenceError)):
+            self.record(conflict, packet, manifest, out)
+        self.assertEqual(set(decision_dir.iterdir()), {path, pending, decoy})
+        self.assertEqual(path.read_bytes(), original)
+        self.assertTrue(os.path.samestat(path.stat(), original_stat))
+        self.assertEqual(decoy.read_bytes(), b"untouched")
+
+    def test_legacy_ordinary_records_remain_readable_and_idempotent(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-legacy-ok")
+        first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload.pop("_decision_persistence", None)
+        legacy = (json.dumps(payload, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        path.write_bytes(legacy)
+        original_stat = path.stat()
+        shown = show_work_decision(decision_dir=self.decision_dir(), decision_id="decision-legacy-ok")
+        self.assertEqual("historical", shown["status"])
+        retry = self.record(request, packet, manifest, out)
+        self.assertEqual(("unchanged", "complete"), (retry["persistence"], retry["cleanup_status"]))
+        self.assertEqual(path.read_bytes(), legacy)
+        self.assertEqual(path.stat().st_mtime_ns, original_stat.st_mtime_ns)
+
+    def test_unverifiable_legacy_residual_links_blocked(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-legacy-residual")
+        first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload.pop("_decision_persistence", None)
+        legacy = (json.dumps(payload, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        path.write_bytes(legacy)
+        pending = self.decision_dir() / ".decision-legacy.tmp"
+        os.link(path, pending)
+        retry = self.record(request, packet, manifest, out)
+        self.assertEqual("blocked", retry["cleanup_status"])
+        self.assertIn("cleanup receipt", retry["cleanup_warning"])
+        self.assertTrue(pending.samefile(path))
+        self.assertEqual(pending.read_bytes(), legacy)
+
+    def test_failure_before_final_creation_leaves_no_complete_record(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-prefinal-fail")
+        decision_dir = self.decision_dir()
+        with patch("runtime.work_decisions.os.link", side_effect=OSError("original write error")), \
+                self.fail_decision_cleanup():
+            with self.assertRaises(DecisionPersistenceError) as raised:
+                self.record(request, packet, manifest, out)
+        message = str(raised.exception)
+        self.assertIn("original write error", message)
+        self.assertIn("simulated temporary cleanup failure", message)
+        self.assertEqual([], list(decision_dir.glob("decision-prefinal-fail.json")))
+
+
+class PathConfinementRepairTests(DecisionFixture):
+    """Increment 6.1 defect C: validate caller-supplied paths before resolving symlinks."""
+
+    def test_symlinked_decision_root_rejected_before_write(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-symlink-root")
+        with TemporaryDirectory(prefix="kdp-dec-real-") as real_raw, TemporaryDirectory(prefix="kdp-dec-link-") as link_parent:
+            real = Path(real_raw)
+            link = Path(link_parent) / "decisions-link"
+            link.symlink_to(real)
+            before = {p.name: p.read_bytes() for p in real.iterdir()}
+            with self.assertRaisesRegex((ContractError, DecisionPersistenceError), "symlink"):
+                self.record(request, packet, manifest, out, decision_dir=link)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in real.iterdir()})
+            self.assertEqual([], list(real.glob("*.json")))
+
+    def test_symlinked_parent_directory_rejected(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-symlink-parent")
+        with TemporaryDirectory(prefix="kdp-dec-parent-") as base_raw:
+            base = Path(base_raw)
+            real_parent = base / "real-parent"
+            real_parent.mkdir()
+            decisions = real_parent / "decisions"
+            decisions.mkdir()
+            linked_parent = base / "linked-parent"
+            linked_parent.symlink_to(real_parent)
+            with self.assertRaisesRegex((ContractError, DecisionPersistenceError), "symlink"):
+                self.record(request, packet, manifest, out, decision_dir=linked_parent / "decisions")
+
+    def test_traversal_and_invalid_directory_paths_rejected(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-path-invalid")
+        missing = self.decision_dir() / "missing-subdir"
+        with self.assertRaisesRegex((ContractError, DecisionPersistenceError), "exist|directory"):
+            self.record(request, packet, manifest, out, decision_dir=missing)
+        traversal = self.decision_dir() / ".." / self.decision_dir().name
+        with self.assertRaisesRegex((ContractError, DecisionPersistenceError), "traversal|symlink|directory"):
+            self.record(request, packet, manifest, out, decision_dir=traversal)
+
+    def test_evidence_output_decision_overlap_remains_rejected(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-overlap")
+        with self.assertRaisesRegex(ContractError, "distinct|nest"):
+            self.record(request, packet, manifest, out, decision_dir=out)
+
+    def test_show_and_review_reject_symlinked_decision_file_targets(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-file-symlink")
+        first = self.record(request, packet, manifest, out)
+        path = Path(first["decision_path"])
+        backup = path.read_bytes()
+        path.unlink()
+        foreign = self.decision_dir() / "foreign-target.json"
+        foreign.write_bytes(backup)
+        path.symlink_to(foreign)
+        with self.assertRaisesRegex(DecisionPersistenceError, "symlink|regular"):
+            show_work_decision(decision_dir=self.decision_dir(), decision_id="decision-file-symlink")
+        with self.assertRaisesRegex(DecisionPersistenceError, "symlink|regular"):
+            self.review("decision-file-symlink", packet, manifest, out)
+
+    def test_ordinary_directories_and_files_continue_to_work(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-ordinary-ok")
+        result = self.record(request, packet, manifest, out)
+        self.assertEqual("recorded", result["status"])
+        shown = show_work_decision(decision_dir=self.decision_dir(), decision_id="decision-ordinary-ok")
+        self.assertEqual("historical", shown["status"])
+        reviewed = self.review("decision-ordinary-ok", packet, manifest, out)
+        self.assertEqual("applicable", reviewed["status"])
+
+
+class DecisionCliRepairTests(DecisionFixture):
+    """Increment 6.1 CLI labeling, cleanup exit codes, and side-effect boundaries."""
+
+    def fail_decision_cleanup(self):
+        unlink = Path.unlink
+
+        def fail_pending(path, *args, **kwargs):
+            if path.name.startswith(".decision-") and path.suffix == ".tmp":
+                raise OSError("simulated temporary cleanup failure")
+            return unlink(path, *args, **kwargs)
+
+        return patch.object(Path, "unlink", new=fail_pending)
+
+    def test_cli_distinguishes_historical_retry_cleanup_and_fresh_review(self):
+        packet, out, ref, manifest = self.prepared_packet_and_result()
+        request = self.decision_request(packet, manifest, decision_id="decision-cli-repair-1")
+        decision_dir = self.decision_dir()
+        req_path = self.root / "decision-request-repair.json"
+        packet_path = self.root / "packet-repair.json"
+        result_path = self.root / "result-repair.json"
+        req_path.write_text(json.dumps(request), encoding="utf-8")
+        packet_path.write_text(json.dumps(packet), encoding="utf-8")
+        result_path.write_text(json.dumps(manifest), encoding="utf-8")
+        frozen = datetime.fromisoformat(NOW)
+        db_before = self.db.read_bytes()
+        evidence_before = {
+            p.relative_to(self.root): p.read_bytes()
+            for p in self.root.rglob("*") if p.is_file() and p != self.db
+        }
+        output_before = {p.name: p.read_bytes() for p in out.iterdir()}
+
+        with self.fail_decision_cleanup(), \
+                patch("runtime.work_decisions.utc_now", return_value=frozen), \
+                patch("runtime.work_bridge.utc_now", return_value=frozen):
+            code, payload, stdout, err = self.work_cli(
+                "record-work-decision",
+                "--decision-request", req_path,
+                "--packet", packet_path,
+                "--result", result_path,
+                "--evidence-root", self.root,
+                "--output-root", out,
+                "--decision-dir", decision_dir,
+            )
+        self.assertEqual(5, code)
+        self.assertEqual("", err)
+        self.assertEqual("pending", payload["cleanup_status"])
+        self.assertEqual("created", payload["persistence"])
+        self.assertIn("cleanup_status", stdout)
+
+        with patch("runtime.work_decisions.utc_now", return_value=frozen), \
+                patch("runtime.work_bridge.utc_now", return_value=frozen):
+            code, retry, _stdout, err = self.work_cli(
+                "record-work-decision",
+                "--decision-request", req_path,
+                "--packet", packet_path,
+                "--result", result_path,
+                "--evidence-root", self.root,
+                "--output-root", out,
+                "--decision-dir", decision_dir,
+            )
+        self.assertEqual(0, code)
+        self.assertEqual("", err)
+        self.assertEqual("historical-existing", retry["decision_origin"])
+        self.assertFalse(retry["newly_granted_acceptance"])
+        self.assertEqual("reconciled", retry["cleanup_status"])
+
+        (out / ref["path"]).write_bytes(b"# Stale after historical save\n")
+        with patch("runtime.work_decisions.utc_now", return_value=frozen), \
+                patch("runtime.work_bridge.utc_now", return_value=frozen):
+            code, recovered, _stdout, err = self.work_cli(
+                "record-work-decision",
+                "--decision-request", req_path,
+                "--packet", packet_path,
+                "--result", result_path,
+                "--evidence-root", self.root,
+                "--output-root", out,
+                "--decision-dir", decision_dir,
+            )
+        self.assertEqual(0, code)
+        self.assertEqual("historical-existing", recovered["decision_origin"])
+        self.assertFalse(recovered["current_applicability_claimed"])
+
+        with patch("runtime.work_decisions.utc_now", return_value=frozen), \
+                patch("runtime.work_bridge.utc_now", return_value=frozen):
+            code, reviewed, _stdout, err = self.work_cli(
+                "review-work-decision",
+                "--decision-dir", decision_dir,
+                "--decision-id", "decision-cli-repair-1",
+                "--packet", packet_path,
+                "--result", result_path,
+                "--evidence-root", self.root,
+                "--output-root", out,
+            )
+        self.assertEqual(3, code)
+        self.assertEqual("stale", reviewed["status"])
+        self.assertEqual(db_before, self.db.read_bytes())
+        evidence_after = {
+            p.relative_to(self.root): p.read_bytes()
+            for p in self.root.rglob("*") if p.is_file() and p != self.db
+        }
+        self.assertEqual(evidence_before, evidence_after)
+        # Output file was intentionally mutated for the stale-review demonstration only.
+        self.assertNotEqual(output_before, {p.name: p.read_bytes() for p in out.iterdir()})
 
 
 if __name__ == "__main__":

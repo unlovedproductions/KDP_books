@@ -1,4 +1,4 @@
-"""Operator review decisions for Cursor work results (increment 6).
+"""Operator review decisions for Cursor work results (increment 6 / 6.1).
 
 Records an explicit local operator assessment of a specific work result. Does not
 authenticate the reviewer, advance checkpoints or workflows, create action-outcome
@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import stat
 from tempfile import NamedTemporaryFile
 
@@ -30,6 +31,8 @@ DECISION_RECORD_KIND = "operator-work-decision-record"
 DECISION_RECORD_SCHEMA_VERSION = 1
 _DECISIONS = ("accept", "reject", "request-changes")
 _REVIEWER_ASSERTION = "supplied-operator-assertion"
+_PERSISTENCE_KEY = "_decision_persistence"
+_TEMP_NAME_RE = re.compile(r"\.decision-[a-zA-Z0-9_-]+\.tmp")
 
 _REQUEST_FINGERPRINT_KEYS = (
     "kind",
@@ -83,19 +86,45 @@ def _require_fresh_review_time(reviewed_at, now, field):
         raise ContractError(f"{field} is outside the local 24-hour review-time policy window")
 
 
+def _symlink_in_parents(path):
+    current = Path("/")
+    for part in Path(path).parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
+def _validated_dedicated_dir(root, label):
+    """Validate a caller-supplied absolute directory before resolving symlinks away."""
+    path = Path(root)
+    if not path.is_absolute():
+        raise ContractError(f"{label} must be a dedicated absolute directory")
+    if ".." in path.parts or path == Path("/"):
+        raise ContractError(f"{label} must be a dedicated absolute directory without traversal")
+    try:
+        EvidenceRoot(path)
+    except ContractError as error:
+        raise ContractError(f"{label} rejected: {error}") from error
+    if path.is_symlink() or _symlink_in_parents(path):
+        raise ContractError(f"{label} must not use symlinked directories or parents")
+    if not path.exists() or not path.is_dir() or path.is_symlink():
+        raise ContractError(f"{label} must already exist as a real directory")
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as error:
+        raise ContractError(f"{label} must already exist as a real directory") from error
+    if resolved != path:
+        raise ContractError(f"{label} must not use symlinked directories or parents")
+    return path
+
+
 def _assert_distinct_roots(*roots, labels):
-    resolved = []
+    validated = []
     for root, label in zip(roots, labels):
-        path = Path(root).resolve()
-        if not path.is_absolute() or path == Path("/"):
-            raise ContractError(f"{label} must be a dedicated absolute directory")
-        try:
-            EvidenceRoot(path)
-        except ContractError as error:
-            raise ContractError(f"{label} rejected: {error}") from error
-        resolved.append((path, label))
-    for index, (left, left_label) in enumerate(resolved):
-        for right, right_label in resolved[index + 1:]:
+        validated.append((_validated_dedicated_dir(root, label), label))
+    for index, (left, left_label) in enumerate(validated):
+        for right, right_label in validated[index + 1:]:
             if left == right:
                 raise ContractError(f"{left_label} must be distinct from {right_label}")
             left_s, right_s = str(left), str(right)
@@ -116,8 +145,12 @@ def compute_decision_request_fingerprint(request):
     return fingerprint(decision_request_fingerprint_body(request))
 
 
-def parse_decision_request(value, *, clock=None):
-    """Validate an operator-decision request. Missing decision never defaults to accept."""
+def parse_decision_request(value, *, clock=None, require_review_time_policy=True):
+    """Validate an operator-decision request. Missing decision never defaults to accept.
+
+    Structural validation is independent of the 24-hour review-time policy. Pass
+    require_review_time_policy=False only when recovering an identical historical save.
+    """
     if clock is None:
         clock = utc_now
     obj(value, "operator decision request", (
@@ -146,7 +179,8 @@ def parse_decision_request(value, *, clock=None):
     now = clock()
     if hasattr(now, "tzinfo") and now.tzinfo is not None and reviewed_at.tzinfo is None:
         reviewed_at = reviewed_at.replace(tzinfo=now.tzinfo)
-    _require_fresh_review_time(reviewed_at, now, "reviewed_at")
+    if require_review_time_policy:
+        _require_fresh_review_time(reviewed_at, now, "reviewed_at")
     rationale = text(value["rationale"], "rationale", 4096)
     requested_changes = _string_list(array(value["requested_changes"], "requested_changes"), "requested_changes")
     if decision == "request-changes" and not requested_changes:
@@ -303,6 +337,7 @@ def parse_decision_record(value):
     request = parse_decision_request(
         value["request"],
         clock=lambda: timestamp(value["recorded_at"], "recorded_at"),
+        require_review_time_policy=False,
     )
     if request["decision_id"] != ident(value["decision_id"], "decision_id"):
         raise ContractError("decision record decision_id does not match its request")
@@ -367,14 +402,10 @@ def _decision_filename(decision_id):
 
 
 def _open_decision_dir(decision_dir):
-    path = Path(decision_dir).resolve()
     try:
-        EvidenceRoot(path)
+        return _validated_dedicated_dir(decision_dir, "decision directory")
     except ContractError as error:
-        raise DecisionPersistenceError(f"decision directory rejected: {error}") from error
-    if not path.is_dir():
-        raise DecisionPersistenceError("decision directory must already exist as a real directory")
-    return path
+        raise DecisionPersistenceError(str(error)) from error
 
 
 def _record_path(decision_dir, decision_id):
@@ -383,22 +414,60 @@ def _record_path(decision_dir, decision_id):
     if "/" in name:
         raise DecisionPersistenceError("decision filename must be a single path segment")
     target = directory / name
-    if target.resolve().parent != directory:
+    if target.is_symlink():
+        raise DecisionPersistenceError(
+            "decision path must be a regular file target; symlinked decision files are rejected"
+        )
+    if target.exists() and target.resolve().parent != directory:
+        raise DecisionPersistenceError("decision path escaped the decision directory")
+    if target.parent != directory:
         raise DecisionPersistenceError("decision path escaped the decision directory")
     return directory, target
 
 
-def _record_bytes(record):
-    return json.dumps(record, sort_keys=True, allow_nan=False, indent=2).encode("utf-8") + b"\n"
+def _record_bytes(record, receipt=None):
+    payload = record if receipt is None else {**record, _PERSISTENCE_KEY: receipt}
+    return json.dumps(payload, sort_keys=True, allow_nan=False, indent=2).encode("utf-8") + b"\n"
 
 
-def _read_existing_record(target):
+def _valid_receipt(receipt):
+    return (
+        isinstance(receipt, dict)
+        and receipt.keys() == {"temporary_name", "device", "inode"}
+        and isinstance(receipt["temporary_name"], str)
+        and _TEMP_NAME_RE.fullmatch(receipt["temporary_name"])
+        and type(receipt["device"]) is int
+        and type(receipt["inode"]) is int
+    )
+
+
+def _matching_persistence(content, record):
+    """Return cleanup receipt when file bytes match the logical record, else None/{}.
+
+    {} means an exact legacy/ordinary match with no receipt. A receipt dict means the
+    bytes match the logical record plus that exact persistence receipt.
+    """
+    if content == _record_bytes(record):
+        return {}
+    try:
+        stored = json.loads(content)
+    except (ValueError, RecursionError):
+        return None
+    receipt = stored.get(_PERSISTENCE_KEY) if isinstance(stored, dict) else None
+    if _valid_receipt(receipt) and content == _record_bytes(record, receipt):
+        return receipt
+    return None
+
+
+def _inspect_decision_target(target):
     try:
         info = target.lstat()
     except FileNotFoundError:
-        return None
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise DecisionPersistenceError("existing decision entry must be a regular single-link file")
+        return None, None, None
+    if target.is_symlink() or not stat.S_ISREG(info.st_mode):
+        raise DecisionPersistenceError(
+            "existing decision entry must be a regular non-symlink file"
+        )
     try:
         data = target.read_bytes()
     except OSError as error:
@@ -406,25 +475,159 @@ def _read_existing_record(target):
     if len(data) > MAX_JSON:
         raise DecisionPersistenceError("existing decision record exceeds the JSON size bound")
     try:
-        return parse_decision_record(decode(data, "existing decision record"))
+        stored = decode(data, "existing decision record")
     except ContractError as error:
         raise DecisionPersistenceError(f"existing decision record is invalid: {error}") from error
+    if not isinstance(stored, dict):
+        raise DecisionPersistenceError("existing decision record is invalid: not an object")
+    receipt = stored.get(_PERSISTENCE_KEY)
+    logical = {key: value for key, value in stored.items() if key != _PERSISTENCE_KEY}
+    if receipt is not None and not _valid_receipt(receipt):
+        raise DecisionPersistenceError("existing decision persistence receipt is invalid")
+    try:
+        record = parse_decision_record(logical)
+    except ContractError as error:
+        raise DecisionPersistenceError(f"existing decision record is invalid: {error}") from error
+    matched = _matching_persistence(data, record)
+    if matched is None:
+        # Accept legacy files whose logical JSON round-trips through parse without a receipt.
+        if receipt is None and data == (
+            json.dumps(logical, sort_keys=True, allow_nan=False, indent=2).encode("utf-8") + b"\n"
+        ):
+            return record, info, {}
+        raise DecisionPersistenceError("existing decision record bytes do not match the logical body")
+    return record, info, matched
+
+def _cleanup_pending(pending, success):
+    try:
+        pending.unlink()
+    except OSError as error:
+        return {
+            "cleanup_status": "pending",
+            "cleanup_warning": (
+                f"Cannot remove {pending}: {error}. Resolve the cleanup error and retry "
+                f"the identical decision request."
+            ),
+        }
+    return {"cleanup_status": success}
+
+
+def _reconcile_pending(target, existing, receipt):
+    if existing.st_nlink != 2:
+        reason = f"expected exactly two hard links, found {existing.st_nlink} hard links"
+    elif not receipt:
+        reason = "the existing record has no cleanup receipt"
+    elif (receipt["device"], receipt["inode"]) != (existing.st_dev, existing.st_ino):
+        reason = "the cleanup receipt does not identify the existing file"
+    else:
+        pending = target.with_name(receipt["temporary_name"])
+        if pending.parent != target.parent:
+            reason = "recorded temporary link escaped the decision directory"
+        else:
+            try:
+                residual = pending.lstat()
+            except OSError as error:
+                reason = f"cannot inspect the recorded temporary link {pending}: {error}"
+            else:
+                if pending.is_symlink():
+                    reason = f"the recorded temporary link {pending} is a symlink"
+                elif (
+                    stat.S_ISREG(residual.st_mode)
+                    and residual.st_nlink == 2
+                    and os.path.samestat(existing, residual)
+                ):
+                    return _cleanup_pending(pending, "reconciled")
+                else:
+                    reason = (
+                        f"the recorded temporary link {pending} is not a regular hard link "
+                        f"to this record"
+                    )
+    return {
+        "cleanup_status": "blocked",
+        "cleanup_warning": (
+            f"Cleanup blocked for {target}: {reason}. Inspect the decision-directory links "
+            f"before retrying."
+        ),
+    }
+
+
+def _historical_result(stored, target, *, persistence, cleanup):
+    decision = stored["request"]["decision"]
+    result = {
+        "status": "unchanged",
+        "persistence": persistence,
+        "cleanup_status": cleanup["cleanup_status"],
+        "decision": stored,
+        "decision_path": str(target),
+        "decision_origin": "historical-existing",
+        "newly_granted_acceptance": False,
+        "current_applicability_claimed": False,
+        "acceptance_granted": decision == "accept",
+        "structural_validation_status": stored["fresh_validation"]["status"],
+        "store_mutated": False,
+        "checkpoint_advanced": False,
+        "workflow_advanced": False,
+        "action_outcome_created": False,
+        "reconciliation_receipt_created": False,
+        "directory_entries_added": [],
+        **NO_AUTHORITY,
+        "provenance": {
+            "reviewer": "supplied-operator-assertion only; not authenticated human identity",
+            "reviewed_at": "caller-asserted review time preserved from the historical record",
+            "recorded_at": "historical runtime validation/save time; not rewritten on identical retry",
+            "neither_timestamp_is_authenticated_real_world_execution_time": True,
+            "historical_save_recovered": True,
+            "not_current_applicability": True,
+        },
+    }
+    if cleanup.get("cleanup_warning"):
+        result["cleanup_warning"] = cleanup["cleanup_warning"]
+    if decision != "accept":
+        result["acceptance_granted"] = False
+        result["result_described_as_accepted"] = False
+    return result
 
 
 def _write_decision_record(target, record):
     """Create an immutable decision file via temp write + same-directory hard link.
 
-    Distinguishes final-record creation from later temporary cleanup failure.
+    Distinguishes final-record creation from later temporary cleanup failure. Identical
+    retries may reconcile an implementation-created temporary hard link using the
+    embedded persistence receipt; they never rewrite historical bytes or recorded_at.
     """
-    existing = _read_existing_record(target)
-    if existing is not None:
-        if existing["request"] == record["request"] and existing["decision_id"] == record["decision_id"]:
-            # Semantic request match: identical retry. Do not rewrite timestamps or bytes.
-            return existing, "unchanged", "complete", None
-        raise DecisionConflict(
-            f"different decision already exists for {record['decision_id']}; "
-            f"historical record was not overwritten"
+    try:
+        existing_info = target.lstat()
+    except FileNotFoundError:
+        existing_info = None
+
+    if existing_info is not None:
+        if target.is_symlink() or not stat.S_ISREG(existing_info.st_mode):
+            raise DecisionPersistenceError(
+                "existing decision entry must be a regular non-symlink file"
+            )
+        try:
+            content = target.read_bytes()
+        except OSError as error:
+            raise DecisionPersistenceError(f"cannot read existing decision record: {error}") from error
+        receipt = _matching_persistence(content, record)
+        if receipt is None:
+            # Content mismatch: prefer identity conflict when the file is a normal single link.
+            if existing_info.st_nlink != 1:
+                raise DecisionPersistenceError(
+                    "existing decision entry must be a regular single-link file when it does "
+                    "not match the requested record"
+                )
+            raise DecisionConflict(
+                f"different decision already exists for {record['decision_id']}; "
+                f"historical record was not overwritten"
+            )
+        cleanup = (
+            {"cleanup_status": "complete"}
+            if existing_info.st_nlink == 1
+            else _reconcile_pending(target, existing_info, receipt)
         )
+        stored, _info, _receipt = _inspect_decision_target(target)
+        return stored, "unchanged", cleanup
 
     pending = None
     try:
@@ -432,7 +635,13 @@ def _write_decision_record(target, record):
             dir=target.parent, prefix=".decision-", suffix=".tmp", delete=False,
         ) as file:
             pending = Path(file.name)
-            file.write(_record_bytes(record))
+            identity = os.fstat(file.fileno())
+            receipt = {
+                "temporary_name": pending.name,
+                "device": identity.st_dev,
+                "inode": identity.st_ino,
+            }
+            file.write(_record_bytes(record, receipt))
             file.flush()
             os.fsync(file.fileno())
         os.link(pending, target)
@@ -444,21 +653,12 @@ def _write_decision_record(target, record):
                 pending.unlink(missing_ok=True)
             except OSError as cleanup_error:
                 error.add_note(f"also could not remove temporary file {pending}: {cleanup_error}")
+        details = "; ".join((str(error), *getattr(error, "__notes__", ())))
         if isinstance(error, (DecisionPersistenceError, ContractError)):
             raise
-        raise DecisionPersistenceError(f"cannot persist decision record: {error}") from error
+        raise DecisionPersistenceError(f"cannot persist decision record: {details}") from error
 
-    cleanup_status = "complete"
-    cleanup_warning = None
-    try:
-        pending.unlink()
-    except OSError as cleanup_error:
-        cleanup_status = "pending"
-        cleanup_warning = (
-            f"decision record created at {target.name}, but temporary file "
-            f"{pending.name} could not be removed: {cleanup_error}"
-        )
-    return record, "created", cleanup_status, cleanup_warning
+    return record, "created", _cleanup_pending(pending, "complete")
 
 
 def _build_record(*, request, packet, manifest, validation, recorded_at):
@@ -556,6 +756,40 @@ def _run_fresh_validation(
         return report
 
 
+def _require_acceptance(validation, manifest, decision):
+    if decision != "accept":
+        return
+    if validation.get("validation_status") != "structurally-validated":
+        raise WorkBlocked(
+            "acceptance requires a fresh structurally-validated produced result; "
+            "prior validation success cannot bypass current checks",
+            report={
+                **validation,
+                "decision": "accept",
+                "acceptance_granted": False,
+                "store_mutated": False,
+                "decision_recorded": False,
+                **NO_AUTHORITY,
+            },
+        )
+    if manifest["result_status"] != "produced":
+        raise WorkBlocked(
+            "acceptance requires result_status produced",
+            report={
+                **validation,
+                "decision": "accept",
+                "acceptance_granted": False,
+                "decision_recorded": False,
+                **NO_AUTHORITY,
+            },
+        )
+    if validation.get("status") != "structurally-validated":
+        raise WorkBlocked(
+            "acceptance blocked by fresh validation",
+            report={**validation, "acceptance_granted": False, **NO_AUTHORITY},
+        )
+
+
 def record_work_decision(
     connection,
     *,
@@ -573,6 +807,10 @@ def record_work_decision(
     Acceptance requires a fresh structurally-validated produced result. Reject and
     request-changes may record a correctly bound blocked assessment without granting
     acceptance. Failed validation creates no record.
+
+    Identical retries recover an existing historical save without requiring current
+    evidence freshness or an in-window reviewed_at. Fresh applicability remains a
+    separate review-work-decision concern.
     """
     if clock is None:
         clock = utc_now
@@ -580,13 +818,49 @@ def record_work_decision(
         evidence_root, output_root, decision_dir,
         labels=("evidence root", "output root", "decision directory"),
     )
-    parsed_request = parse_decision_request(request, clock=clock)
+    structural_request = parse_decision_request(
+        request, clock=clock, require_review_time_policy=False,
+    )
     packet = _as_packet(packet)
     manifest = parse_result_manifest(result_manifest)
-    _assert_request_bindings(parsed_request, packet, manifest)
+    _assert_request_bindings(structural_request, packet, manifest)
 
-    directory, target = _record_path(decision_dir, parsed_request["decision_id"])
+    directory, target = _record_path(decision_dir, structural_request["decision_id"])
     before_names = {path.name for path in directory.iterdir()}
+
+    existing_record = None
+    existing_info = None
+    existing_receipt = None
+    try:
+        existing_record, existing_info, existing_receipt = _inspect_decision_target(target)
+    except DecisionPersistenceError:
+        # Ambiguous or invalid existing entry: fall through only when absent.
+        if target.exists() or target.is_symlink():
+            raise
+
+    if existing_record is not None:
+        if existing_record["request"] == structural_request:
+            cleanup = (
+                {"cleanup_status": "complete"}
+                if existing_info.st_nlink == 1
+                else _reconcile_pending(target, existing_info, existing_receipt)
+            )
+            return _historical_result(
+                existing_record, target, persistence="unchanged", cleanup=cleanup,
+            )
+        if existing_info.st_nlink != 1:
+            raise DecisionPersistenceError(
+                "existing decision entry must be a regular single-link file when it does "
+                "not match the requested record"
+            )
+        raise DecisionConflict(
+            f"different decision already exists for {structural_request['decision_id']}; "
+            f"historical record was not overwritten"
+        )
+
+    parsed_request = parse_decision_request(
+        request, clock=clock, require_review_time_policy=True,
+    )
 
     validation = _run_fresh_validation(
         connection,
@@ -598,44 +872,7 @@ def record_work_decision(
         clock=clock,
     )
     decision = parsed_request["decision"]
-    if decision == "accept":
-        if validation.get("validation_status") != "structurally-validated":
-            raise WorkBlocked(
-                "acceptance requires a fresh structurally-validated produced result; "
-                "prior validation success cannot bypass current checks",
-                report={
-                    **validation,
-                    "decision": "accept",
-                    "acceptance_granted": False,
-                    "store_mutated": False,
-                    "decision_recorded": False,
-                    **NO_AUTHORITY,
-                },
-            )
-        if manifest["result_status"] != "produced":
-            raise WorkBlocked(
-                "acceptance requires result_status produced",
-                report={
-                    **validation,
-                    "decision": "accept",
-                    "acceptance_granted": False,
-                    "decision_recorded": False,
-                    **NO_AUTHORITY,
-                },
-            )
-        if validation.get("status") != "structurally-validated":
-            raise WorkBlocked(
-                "acceptance blocked by fresh validation",
-                report={**validation, "acceptance_granted": False, **NO_AUTHORITY},
-            )
-    else:
-        # Reject / request-changes: preserve blocked reasons; never describe as accepted.
-        if validation.get("validation_status") == "structurally-validated":
-            pass
-        elif validation.get("validation_status") != "blocked":
-            # Unexpected shape still fails safely for unverifiable cases already raised.
-            pass
-        # Structural binding errors already raised; blocked assessments are preservable.
+    _require_acceptance(validation, manifest, decision)
 
     recorded_at = _iso(clock)
     record = _build_record(
@@ -646,24 +883,28 @@ def record_work_decision(
         recorded_at=recorded_at,
     )
 
-    written = _write_decision_record(target, record)
-    stored, persistence, cleanup_status, cleanup_warning = written
-
+    stored, persistence, cleanup = _write_decision_record(target, record)
     after_names = {path.name for path in directory.iterdir()}
+    if persistence == "unchanged":
+        return _historical_result(stored, target, persistence=persistence, cleanup=cleanup)
+
     result = {
-        "status": "recorded" if persistence == "created" else "unchanged",
+        "status": "recorded",
         "persistence": persistence,
-        "cleanup_status": cleanup_status,
+        "cleanup_status": cleanup["cleanup_status"],
         "decision": stored,
         "decision_path": str(target),
-        "acceptance_granted": decision == "accept" and persistence in ("created", "unchanged"),
+        "decision_origin": "created",
+        "newly_granted_acceptance": decision == "accept",
+        "current_applicability_claimed": False,
+        "acceptance_granted": decision == "accept",
         "structural_validation_status": stored["fresh_validation"]["status"],
         "store_mutated": False,
         "checkpoint_advanced": False,
         "workflow_advanced": False,
         "action_outcome_created": False,
         "reconciliation_receipt_created": False,
-        "directory_entries_added": sorted(after_names - before_names) if persistence == "created" else [],
+        "directory_entries_added": sorted(after_names - before_names),
         **NO_AUTHORITY,
         "provenance": {
             "reviewer": "supplied-operator-assertion only; not authenticated human identity",
@@ -672,10 +913,11 @@ def record_work_decision(
             "neither_timestamp_is_authenticated_real_world_execution_time": True,
         },
     }
-    if cleanup_warning:
-        result["cleanup_warning"] = cleanup_warning
+    if cleanup.get("cleanup_warning"):
+        result["cleanup_warning"] = cleanup["cleanup_warning"]
     if decision != "accept":
         result["acceptance_granted"] = False
+        result["newly_granted_acceptance"] = False
         result["result_described_as_accepted"] = False
     return result
 
@@ -683,13 +925,15 @@ def record_work_decision(
 def show_work_decision(*, decision_dir, decision_id):
     """Read-only retrieval of a saved decision. Does not claim current applicability."""
     _directory, target = _record_path(decision_dir, decision_id)
+    if target.is_symlink():
+        raise DecisionPersistenceError(
+            "decision path must be a regular file target; symlinked decision files are rejected"
+        )
     if not target.exists():
         raise DecisionPersistenceError(f"decision record not found: {decision_id}")
-    try:
-        data = target.read_bytes()
-    except OSError as error:
-        raise DecisionPersistenceError(f"cannot read decision record: {error}") from error
-    record = parse_decision_record(decode(data, "decision record"))
+    record, _info, _receipt = _inspect_decision_target(target)
+    if record is None:
+        raise DecisionPersistenceError(f"decision record not found: {decision_id}")
     if record["decision_id"] != ident(decision_id, "decision_id"):
         raise ContractError("stored decision_id does not match the requested identity")
     return {
@@ -732,7 +976,8 @@ def review_work_decision(
     )
     historical = show_work_decision(decision_dir=decision_dir, decision_id=decision_id)
     record = historical["decision"]
-    before_bytes = Path(decision_dir).resolve().joinpath(_decision_filename(decision_id)).read_bytes()
+    _directory, target = _record_path(decision_dir, decision_id)
+    before_bytes = target.read_bytes()
 
     packet = _as_packet(packet)
     manifest = parse_result_manifest(result_manifest)
@@ -784,7 +1029,7 @@ def review_work_decision(
         status = "stale"
         reasons.extend(validation.get("blockers") or [validation.get("reason", "fresh validation blocked")])
 
-    after_bytes = Path(decision_dir).resolve().joinpath(_decision_filename(decision_id)).read_bytes()
+    after_bytes = target.read_bytes()
     if before_bytes != after_bytes:
         raise DecisionPersistenceError("fresh review mutated the historical decision record")
 

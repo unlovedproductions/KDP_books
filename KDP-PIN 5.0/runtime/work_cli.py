@@ -207,7 +207,9 @@ def main(argv=None):
                     output_root=args.output_root,
                     decision_dir=args.decision_dir,
                 )
-            return _emit(result, 0)
+            # Exit 5: immutable decision exists or was created, but cleanup needs attention.
+            code = 5 if result.get("cleanup_status") in ("pending", "blocked") else 0
+            return _emit(result, code)
 
         if args.action == "review-work-decision":
             packet = load_json(args.packet, "work packet")
